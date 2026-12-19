@@ -3,17 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SVG Generator+ — Профессиональный генератор</title>
+<title>SVG Generator+ v3 — Nexus</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #0e0e16;
-    --panel: #181824;
-    --panel-2: #1e1e2e;
+    --bg: #0a0a12;
+    --panel: #14141f;
+    --panel-2: #1c1c2b;
     --border: #2a2a40;
     --accent: #7c6cff;
     --accent-2: #ff6c9c;
     --gold: #ffc857;
+    --green: #6cff9c;
+    --red: #ff6c6c;
     --text: #e8e8f0;
     --muted: #8a8aa8;
   }
@@ -25,221 +27,170 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 20px;
-    gap: 16px;
+    padding: 16px;
+    gap: 14px;
   }
 
   /* ===== ШАПКА ===== */
   header {
-    width: 100%;
-    max-width: 1200px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
+    width: 100%; max-width: 1300px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
   }
-  .logo {
-    font-size: 1.4rem;
-    font-weight: 700;
-    letter-spacing: .5px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .logo { font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
   .logo .plus {
     background: linear-gradient(135deg, var(--gold), #ff9c3c);
-    color: #1a1a1a;
-    font-size: .7rem;
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-weight: 800;
-    letter-spacing: 1px;
+    color: #1a1a1a; font-size: .65rem; padding: 3px 7px;
+    border-radius: 6px; font-weight: 800; letter-spacing: 1px;
   }
-  .logo span.accent { color: var(--accent); }
+  .logo .accent { color: var(--accent); }
 
-  .sub-badge {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border-radius: 12px;
+  .hud {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 6px 10px;
     font-size: .82rem;
-    font-weight: 600;
-    background: var(--panel);
-    border: 1px solid var(--border);
   }
-  .sub-badge.active {
-    background: linear-gradient(135deg, rgba(255,200,87,.15), rgba(255,156,60,.1));
-    border-color: var(--gold);
-    color: var(--gold);
-  }
-  .sub-badge .dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--muted);
-  }
-  .sub-badge.active .dot { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+  .hud .item { display: flex; align-items: center; gap: 5px; }
+  .hud .num { font-weight: 700; color: var(--gold); }
+  .hud .num.xp { color: var(--accent); }
+  .hud .num.gems { color: var(--green); }
 
-  /* ===== МАКЕТ ===== */
+  .xp-bar {
+    width: 120px; height: 6px; background: var(--border);
+    border-radius: 3px; overflow: hidden;
+  }
+  .xp-bar > div {
+    height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width .4s;
+  }
+
+  /* ===== НАВИГАЦИЯ ВКЛАДОК ===== */
+  .tabs {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    width: 100%; max-width: 1300px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 6px;
+  }
+  .tab {
+    flex: 1; min-width: 90px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: .82rem; font-weight: 600;
+    cursor: pointer; transition: .15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tab:hover { color: var(--text); background: var(--panel-2); }
+  .tab.active {
+    background: linear-gradient(135deg, var(--accent), #6a5aff);
+    color: #fff;
+  }
+  .tab .badge {
+    background: var(--red); color: #fff;
+    font-size: .62rem; padding: 1px 5px; border-radius: 8px;
+    font-weight: 800;
+  }
+
+  /* ===== ВКЛАДКИ ===== */
+  .tab-content { width: 100%; max-width: 1300px; display: none; }
+  .tab-content.active { display: block; }
+
+  /* ===== ГЕНЕРАТОР ===== */
   .layout {
     display: grid;
-    grid-template-columns: 300px 1fr 280px;
-    gap: 16px;
-    width: 100%;
-    max-width: 1200px;
+    grid-template-columns: 280px 1fr 260px;
+    gap: 14px;
     align-items: start;
   }
-  @media (max-width: 1050px) {
-    .layout { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 1050px) { .layout { grid-template-columns: 1fr; } }
 
   .panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    max-height: 78vh;
-    overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px;
+    display: flex; flex-direction: column; gap: 12px;
+    max-height: 78vh; overflow-y: auto;
   }
   .panel::-webkit-scrollbar { width: 6px; }
   .panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
   .stage {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    gap: 12px;
-    min-height: 500px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    min-height: 480px;
   }
   #svgWrap {
-    width: 100%;
-    max-width: 560px;
-    aspect-ratio: 1/1;
-    border-radius: 12px;
-    overflow: hidden;
+    width: 100%; max-width: 520px; aspect-ratio: 1/1;
+    border-radius: 12px; overflow: hidden;
     box-shadow: 0 10px 40px rgba(0,0,0,.6);
     background: #000;
   }
   #svgWrap svg { width: 100%; height: 100%; display: block; }
 
-  /* ===== КОНТРОЛЫ ===== */
   .section-title {
-    font-size: .7rem;
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
-    color: var(--accent);
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 4px;
+    font-size: .68rem; text-transform: uppercase; letter-spacing: 1.2px;
+    color: var(--accent); font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
   }
   .section-title .lock { font-size: .8rem; }
 
-  label {
-    font-size: .76rem;
-    color: var(--muted);
-    display: block;
-    margin-bottom: 4px;
-  }
+  label { font-size: .74rem; color: var(--muted); display: block; margin-bottom: 4px; }
   .row { display: flex; align-items: center; gap: 8px; }
-  .val { font-size: .78rem; color: var(--accent); font-weight: 600; min-width: 34px; text-align: right; }
+  .val { font-size: .76rem; color: var(--accent); font-weight: 600; min-width: 34px; text-align: right; }
 
   input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
   input[type="color"] {
-    width: 34px; height: 34px; border: none; border-radius: 8px;
+    width: 32px; height: 32px; border: none; border-radius: 8px;
     background: none; cursor: pointer; flex-shrink: 0;
   }
   input[type="text"], input[type="number"] {
-    width: 100%;
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 10px;
-    font-size: .85rem;
+    width: 100%; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 9px; font-size: .82rem;
   }
   select {
-    width: 100%;
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 10px;
-    font-size: .85rem;
-    cursor: pointer;
+    width: 100%; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 9px; font-size: .82rem; cursor: pointer;
   }
-  select:disabled, input:disabled {
-    opacity: .4; cursor: not-allowed;
-  }
+  select:disabled, input:disabled { opacity: .4; cursor: not-allowed; }
 
-  .preset-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .preset-btn {
-    padding: 8px 6px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--panel-2);
-    color: var(--text);
-    font-size: .74rem;
-    cursor: pointer;
-    transition: .15s;
-    text-align: center;
+    padding: 8px 6px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--panel-2);
+    color: var(--text); font-size: .72rem; cursor: pointer;
+    transition: .15s; text-align: center;
   }
   .preset-btn:hover { border-color: var(--accent); background: #232338; }
 
   .toggle-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 10px;
-    background: var(--panel-2);
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    font-size: .82rem;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 10px; background: var(--panel-2);
+    border-radius: 8px; border: 1px solid var(--border);
+    font-size: .8rem;
   }
   .toggle {
-    width: 38px; height: 20px;
-    background: var(--border);
-    border-radius: 10px;
-    position: relative;
-    cursor: pointer;
-    transition: .2s;
-    flex-shrink: 0;
+    width: 36px; height: 19px; background: var(--border);
+    border-radius: 10px; position: relative; cursor: pointer;
+    transition: .2s; flex-shrink: 0;
   }
   .toggle::after {
-    content: '';
-    position: absolute;
-    width: 14px; height: 14px;
-    background: #fff;
-    border-radius: 50%;
-    top: 3px; left: 3px;
+    content: ''; position: absolute; width: 13px; height: 13px;
+    background: #fff; border-radius: 50%; top: 3px; left: 3px;
     transition: .2s;
   }
   .toggle.on { background: var(--accent); }
-  .toggle.on::after { left: 21px; }
+  .toggle.on::after { left: 20px; }
 
   .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
   button {
-    flex: 1;
-    min-width: 100px;
-    padding: 10px 12px;
-    border: none;
-    border-radius: 10px;
-    font-size: .84rem;
-    font-weight: 600;
-    cursor: pointer;
+    flex: 1; min-width: 100px; padding: 9px 12px;
+    border: none; border-radius: 10px;
+    font-size: .82rem; font-weight: 600; cursor: pointer;
     transition: .15s;
   }
   .btn-primary { background: var(--accent); color: #fff; }
@@ -250,309 +201,499 @@
   .btn-gold:hover { filter: brightness(1.1); }
   .btn-danger { background: #3a1f2a; color: #ff6c9c; border: 1px solid #5a2f3f; }
   .btn-danger:hover { background: #4a2f3a; }
+  .btn-green { background: linear-gradient(135deg, var(--green), #3cff9c); color: #1a1a1a; }
 
-  .hint { font-size: .72rem; color: #5a5a78; text-align: center; max-width: 600px; }
+  .hint { font-size: .7rem; color: #5a5a78; text-align: center; max-width: 600px; }
 
-  /* ===== ПОДПИСКА ===== */
-  .premium-banner {
-    background: linear-gradient(135deg, rgba(255,200,87,.12), rgba(255,108,156,.1));
-    border: 1px solid var(--gold);
-    border-radius: 12px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  .badge-lock {
+    font-size: .6rem; background: rgba(255,200,87,.15);
+    color: var(--gold); padding: 2px 6px; border-radius: 5px; font-weight: 700;
   }
-  .premium-banner h3 { font-size: .9rem; color: var(--gold); }
-  .premium-banner p { font-size: .74rem; color: var(--muted); line-height: 1.4; }
+  .badge-new {
+    font-size: .6rem; background: var(--red); color: #fff;
+    padding: 2px 6px; border-radius: 5px; font-weight: 700;
+  }
 
-  /* ===== МОДАЛКА ===== */
+  /* ===== BATTLE PASS ===== */
+  .bp-header {
+    background: linear-gradient(135deg, rgba(124,108,255,.15), rgba(255,108,156,.1));
+    border: 1px solid var(--accent);
+    border-radius: 16px; padding: 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .bp-title { font-size: 1.3rem; font-weight: 700; }
+  .bp-title span { color: var(--gold); }
+  .bp-sub { font-size: .8rem; color: var(--muted); }
+  .bp-xp { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+  .bp-xp small { font-size: .7rem; color: var(--muted); font-weight: 400; }
+
+  .bp-track {
+    display: flex; gap: 10px;
+    overflow-x: auto; padding: 4px 4px 14px;
+    scrollbar-width: thin;
+  }
+  .bp-tier {
+    min-width: 130px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px;
+    display: flex; flex-direction: column; gap: 6px;
+    position: relative;
+    transition: .15s;
+  }
+  .bp-tier.unlocked { border-color: var(--green); }
+  .bp-tier.claimable { border-color: var(--gold); box-shadow: 0 0 14px rgba(255,200,87,.3); }
+  .bp-tier.locked { opacity: .55; }
+  .bp-tier .tier-num {
+    font-size: .7rem; color: var(--muted); font-weight: 700;
+    text-transform: uppercase; letter-spacing: .8px;
+  }
+  .bp-tier .tier-reward {
+    font-size: .82rem; font-weight: 600; color: var(--text);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .bp-tier .tier-reward .icon { font-size: 1.1rem; }
+  .bp-tier .tier-reward .desc { font-size: .68rem; color: var(--muted); font-weight: 400; }
+  .bp-tier .claim-btn {
+    padding: 5px 8px; font-size: .72rem;
+    background: var(--gold); color: #1a1a1a;
+    border-radius: 7px; font-weight: 700;
+  }
+  .bp-tier .claim-btn:hover { filter: brightness(1.1); }
+  .bp-tier .claimed-mark { color: var(--green); font-size: .76rem; font-weight: 700; }
+  .bp-tier .lock-mark { color: var(--muted); font-size: .76rem; }
+
+  .bp-tier.premium { border-color: var(--gold); }
+
+  .tier-track {
+    display: flex; gap: 8px; overflow-x: auto;
+    padding: 10px; background: var(--panel);
+    border-radius: 12px; border: 1px solid var(--border);
+  }
+  .tier-node {
+    min-width: 32px; height: 32px; border-radius: 50%;
+    background: var(--panel-2); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .72rem; font-weight: 700; flex-shrink: 0;
+    transition: .2s;
+  }
+  .tier-node.unlocked { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tier-node.current { border-color: var(--gold); box-shadow: 0 0 10px var(--gold); }
+
+  /* ===== МИССИИ ===== */
+  .mission {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .mission.done { border-color: var(--green); background: rgba(108,255,156,.06); }
+  .mission .m-icon { font-size: 1.5rem; }
+  .mission .m-body { flex: 1; }
+  .mission .m-title { font-size: .86rem; font-weight: 600; }
+  .mission .m-progress { font-size: .72rem; color: var(--muted); margin-top: 3px; }
+  .mission .m-progress b { color: var(--accent); }
+  .mission .m-reward { font-size: .74rem; color: var(--gold); font-weight: 700; margin-top: 3px; }
+
+  /* ===== КОЛЛЕКЦИЯ / КРАФТ ===== */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .card h3 { font-size: .94rem; }
+  .card p { font-size: .78rem; color: var(--muted); line-height: 1.5; }
+
+  .item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+  .item {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; transition: .15s;
+    text-align: center;
+  }
+  .item:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .item .icon { font-size: 1.6rem; }
+  .item .name { font-size: .68rem; font-weight: 600; }
+  .item .rarity { font-size: .6rem; font-weight: 700; text-transform: uppercase; }
+  .rarity.common { color: #aaa; }
+  .rarity.rare { color: #6c9cff; }
+  .rarity.epic { color: #b06cff; }
+  .rarity.legendary { color: var(--gold); }
+
+  /* ===== ПРОФИЛЬ ===== */
+  .profile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .stat-box {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; text-align: center;
+  }
+  .stat-box .big { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+  .stat-box .label { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+
+  /* ===== МАГАЗИН ===== */
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .shop-item {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .shop-item .s-icon { font-size: 2rem; text-align: center; }
+  .shop-item .s-name { font-size: .86rem; font-weight: 600; }
+  .shop-item .s-desc { font-size: .72rem; color: var(--muted); flex: 1; }
+  .shop-item .s-price { font-size: .9rem; font-weight: 700; color: var(--gold); }
+  .shop-item button { padding: 7px 10px; font-size: .78rem; }
+
+  /* ===== ЛИДЕРБОРД ===== */
+  .leader-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 10px;
+    font-size: .82rem;
+  }
+  .leader-row.me { border-color: var(--gold); background: rgba(255,200,87,.06); }
+  .leader-row .rank { width: 24px; font-weight: 700; color: var(--gold); }
+  .leader-row .name { flex: 1; }
+  .leader-row .lvl { color: var(--accent); font-weight: 700; }
+
+  /* ===== МОДАЛКИ ===== */
   .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.75);
-    backdrop-filter: blur(6px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    padding: 20px;
+    position: fixed; inset: 0; background: rgba(0,0,0,.75);
+    backdrop-filter: blur(6px); display: none;
+    align-items: center; justify-content: center; z-index: 1000; padding: 20px;
   }
   .modal-overlay.open { display: flex; }
   .modal {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 24px;
-    max-width: 440px;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    animation: pop .25s ease;
-    max-height: 90vh;
-    overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 20px; padding: 22px; max-width: 460px; width: 100%;
+    display: flex; flex-direction: column; gap: 12px;
+    animation: pop .25s ease; max-height: 90vh; overflow-y: auto;
   }
   @keyframes pop {
     from { transform: scale(.92); opacity: 0; }
     to { transform: scale(1); opacity: 1; }
   }
   .modal h2 {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     background: linear-gradient(135deg, var(--gold), #ff9c3c);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    text-align: center;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; text-align: center;
   }
-  .price-row {
-    display: flex;
-    gap: 10px;
-  }
+  .price-row { display: flex; gap: 10px; }
   .price-card {
-    flex: 1;
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    text-align: center;
-    cursor: pointer;
-    transition: .15s;
+    flex: 1; background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; text-align: center;
+    cursor: pointer; transition: .15s;
   }
-  .price-card.selected {
-    border-color: var(--gold);
-    background: rgba(255,200,87,.08);
-  }
-  .price-card .amount { font-size: 1.4rem; font-weight: 700; color: var(--gold); }
-  .price-card .period { font-size: .72rem; color: var(--muted); }
-  .price-card .save { font-size: .68rem; color: #6cff9c; margin-top: 4px; }
+  .price-card.selected { border-color: var(--gold); background: rgba(255,200,87,.08); }
+  .price-card .amount { font-size: 1.3rem; font-weight: 700; color: var(--gold); }
+  .price-card .period { font-size: .7rem; color: var(--muted); }
+  .price-card .save { font-size: .66rem; color: var(--green); margin-top: 4px; }
 
-  .features-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: .8rem;
-  }
+  .features-list { display: flex; flex-direction: column; gap: 5px; font-size: .78rem; }
   .features-list div { display: flex; gap: 8px; align-items: center; color: var(--muted); }
   .features-list .check { color: var(--gold); }
 
   .pay-inputs { display: flex; flex-direction: column; gap: 8px; }
   .pay-inputs input { font-family: monospace; letter-spacing: 1px; }
 
-  /* ===== УВЕДОМЛЕНИЕ ===== */
+  /* ===== ТОСТ ===== */
   .toast {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
+    position: fixed; bottom: 24px; left: 50%;
     transform: translateX(-50%) translateY(100px);
-    background: var(--panel);
-    border: 1px solid var(--gold);
-    color: var(--gold);
-    padding: 12px 20px;
-    border-radius: 12px;
-    font-size: .85rem;
-    font-weight: 600;
-    transition: .3s;
-    z-index: 2000;
-    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+    background: var(--panel); border: 1px solid var(--gold);
+    color: var(--gold); padding: 12px 20px; border-radius: 12px;
+    font-size: .84rem; font-weight: 600; transition: .3s;
+    z-index: 2000; box-shadow: 0 8px 30px rgba(0,0,0,.5);
+    max-width: 90vw; text-align: center;
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.green { border-color: var(--green); color: var(--green); }
+  .toast.red { border-color: var(--red); color: var(--red); }
 
-  /* ===== СЛОИ ===== */
+  /* ===== ЛОКАЦИИ ===== */
   .layer-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 9px;
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: .78rem;
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 9px; background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: .76rem;
   }
   .layer-item .layer-name { flex: 1; }
   .layer-item button {
-    min-width: unset;
-    padding: 4px 7px;
-    font-size: .7rem;
-    background: transparent;
-    border: 1px solid var(--border);
+    min-width: unset; padding: 3px 6px; font-size: .66rem;
+    background: transparent; border: 1px solid var(--border);
     color: var(--muted);
   }
-  .layer-item button:hover { color: var(--text); border-color: var(--accent); }
 
-  .badge-lock {
-    font-size: .62rem;
-    background: rgba(255,200,87,.15);
-    color: var(--gold);
-    padding: 2px 6px;
-    border-radius: 5px;
-    font-weight: 700;
+  /* ===== ЕЖЕДНЕВКА ===== */
+  .daily-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .daily-day {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 4px;
+    text-align: center; font-size: .7rem;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
   }
+  .daily-day .d-num { font-weight: 700; color: var(--muted); }
+  .daily-day .d-reward { font-size: 1.1rem; }
+  .daily-day.claimed { border-color: var(--green); opacity: .6; }
+  .daily-day.today { border-color: var(--gold); box-shadow: 0 0 10px rgba(255,200,87,.3); }
+  .daily-day.future { opacity: .4; }
+
+  .divider { height: 1px; background: var(--border); margin: 6px 0; }
 </style>
 </head>
 <body>
 
 <header>
   <div class="logo">
-    🎨 SVG <span class="accent">Generator</span>
-    <span class="plus">PLUS</span>
+    🎨 SVG <span class="accent">Generator</span> v3
+    <span class="plus">NEXUS</span>
   </div>
-  <div class="sub-badge" id="subBadge">
-    <span class="dot"></span>
-    <span id="subStatus">Бесплатный план</span>
-    <button class="btn-gold" id="openSub" style="flex:none; min-width:auto; padding:6px 12px; font-size:.78rem;">⚡ Подписка</button>
+  <div class="hud">
+    <div class="item">⭐ <span class="num" id="hudLvl">1</span></div>
+    <div class="item">
+      <div class="xp-bar"><div id="hudXpBar" style="width:0%"></div></div>
+      <span class="num xp" id="hudXp">0/100</span>
+    </div>
+    <div class="item">💎 <span class="num gems" id="hudGems">0</span></div>
+    <div class="item">🏆 <span class="num" id="hudBp">0</span></div>
+    <button class="btn-gold" id="openSub" style="flex:none; min-width:auto; padding:6px 10px; font-size:.74rem;">⚡ Plus</button>
   </div>
 </header>
 
-<div class="layout">
+<!-- ===== ВКЛАДКИ ===== -->
+<div class="tabs">
+  <button class="tab active" data-tab="gen">🎨 Генератор</button>
+  <button class="tab" data-tab="bp">🏆 Battle Pass <span class="badge" id="bpBadge" style="display:none">!</span></button>
+  <button class="tab" data-tab="missions">📋 Миссии</button>
+  <button class="tab" data-tab="collection">🗃 Коллекция</button>
+  <button class="tab" data-tab="shop">🛒 Магазин</button>
+  <button class="tab" data-tab="profile">👤 Профиль</button>
+  <button class="tab" data-tab="leaders">🏅 Лидеры</button>
+</div>
 
-  <!-- ===== ЛЕВАЯ ПАНЕЛЬ: ОСНОВНЫЕ НАСТРОЙКИ ===== -->
-  <aside class="panel">
-    <div class="section-title">🎯 Пресеты</div>
-    <div class="preset-grid">
-      <button class="preset-btn" data-preset="neon">Neon</button>
-      <button class="preset-btn" data-preset="pastel">Pastel</button>
-      <button class="preset-btn" data-preset="dark">Dark</button>
-      <button class="preset-btn" data-preset="sunset">Sunset</button>
-      <button class="preset-btn" data-preset="ocean">Ocean</button>
-      <button class="preset-btn" data-preset="cyber">Cyber</button>
-    </div>
+<!-- ===== ВКЛАДКА: ГЕНЕРАТОР ===== -->
+<div class="tab-content active" id="tab-gen">
+  <div class="layout">
+    <!-- Левая панель -->
+    <aside class="panel">
+      <div class="section-title">🎯 Пресеты</div>
+      <div class="preset-grid">
+        <button class="preset-btn" data-preset="neon">Neon</button>
+        <button class="preset-btn" data-preset="pastel">Pastel</button>
+        <button class="preset-btn" data-preset="dark">Dark</button>
+        <button class="preset-btn" data-preset="sunset">Sunset</button>
+        <button class="preset-btn" data-preset="ocean">Ocean</button>
+        <button class="preset-btn" data-preset="cyber">Cyber</button>
+      </div>
 
-    <div class="section-title">🖼 Фон</div>
+      <div class="section-title">🖼 Фон</div>
+      <div>
+        <label>Тип фона</label>
+        <select id="bgType">
+          <option value="gradient">Градиент</option>
+          <option value="solid">Однотонный</option>
+          <option value="noise">Шум</option>
+          <option value="mesh">Mesh (Plus)</option>
+          <option value="waves">Волны (Plus)</option>
+        </select>
+      </div>
+      <div class="row">
+        <div style="flex:1"><label>Цвет 1</label><input type="color" id="color1" value="#7c6cff"></div>
+        <div style="flex:1"><label>Цвет 2</label><input type="color" id="color2" value="#ff6c9c"></div>
+      </div>
+
+      <div class="section-title">🔷 Фигуры</div>
+      <div>
+        <label>Форма</label>
+        <select id="shape">
+          <option value="circle">Круги</option>
+          <option value="square">Квадраты</option>
+          <option value="triangle">Треугольники</option>
+          <option value="hexagon">Шестиугольники</option>
+          <option value="star">Звёзды</option>
+          <option value="diamond">Ромбы</option>
+          <option value="mix">Микс</option>
+          <option value="premium-mix">Premium Mix (Plus)</option>
+        </select>
+      </div>
+      <div>
+        <label>Количество</label>
+        <div class="row"><input type="range" id="count" min="3" max="120" value="20"><span class="val" id="countVal">20</span></div>
+      </div>
+      <div>
+        <label>Размер</label>
+        <div class="row"><input type="range" id="size" min="10" max="160" value="60"><span class="val" id="sizeVal">60</span></div>
+      </div>
+      <div>
+        <label>Прозрачность</label>
+        <div class="row"><input type="range" id="opacity" min="10" max="100" value="70"><span class="val" id="opacityVal">70</span></div>
+      </div>
+    </aside>
+
+    <!-- Центр -->
+    <main class="stage">
+      <div id="svgWrap"></div>
+      <div class="buttons" style="width:100%; max-width:520px;">
+        <button class="btn-primary" id="regen">⟳ Перегенерировать</button>
+        <button class="btn-ghost" id="dlSvg">↓ SVG</button>
+        <button class="btn-ghost" id="dlPng">↓ PNG</button>
+      </div>
+      <div class="hint">
+        Генерация даёт <b style="color:var(--accent)">+5 XP</b>. Редкие композиции дают <b style="color:var(--gold)">+XP и 💎</b>.
+        <span style="color:var(--gold)">Plus</span> открывает Mesh, волны, анимацию и слои.
+      </div>
+    </main>
+
+    <!-- Правая панель -->
+    <aside class="panel">
+      <div class="section-title">✨ Эффекты</div>
+      <div>
+        <label>Размытие</label>
+        <div class="row"><input type="range" id="blur" min="0" max="20" value="0"><span class="val" id="blurVal">0</span></div>
+      </div>
+      <div class="toggle-row"><span>Виньетка</span><div class="toggle on" id="tVignette"></div></div>
+      <div class="toggle-row"><span>Свечение <span class="badge-lock">PLUS</span></span><div class="toggle" id="tGlow"></div></div>
+      <div class="toggle-row"><span>Зерно <span class="badge-lock">PLUS</span></span><div class="toggle" id="tGrain"></div></div>
+      <div class="toggle-row"><span>Анимация <span class="badge-lock">PLUS</span></span><div class="toggle" id="tAnim"></div></div>
+      <div class="toggle-row"><span>Симметрия <span class="badge-lock">PLUS</span></span><div class="toggle" id="tSymmetry"></div></div>
+
+      <div class="section-title">🧩 Слои <span class="badge-lock">PLUS</span></div>
+      <div id="layersList" style="display:flex; flex-direction:column; gap:5px;">
+        <div class="hint" style="text-align:left;">Доступно в Plus</div>
+      </div>
+
+      <div class="section-title">📐 Формат</div>
+      <div>
+        <label>Размер холста</label>
+        <select id="canvasSize">
+          <option value="800">800×800</option>
+          <option value="1200">1200×1200</option>
+          <option value="2000">2000×2000 (Plus)</option>
+          <option value="4000">4000×4000 (Plus)</option>
+        </select>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ===== ВКЛАДКА: BATTLE PASS ===== -->
+<div class="tab-content" id="tab-bp">
+  <div class="bp-header">
     <div>
-      <label>Тип фона</label>
-      <select id="bgType">
-        <option value="gradient">Градиент</option>
-        <option value="solid">Однотонный</option>
-        <option value="noise">Шум</option>
-        <option value="mesh">Mesh (премиум)</option>
-        <option value="waves">Волны (премиум)</option>
-      </select>
+      <div class="bp-title">🏆 Battle Pass <span>Season 1: Genesis</span></div>
+      <div class="bp-sub">Выполняйте миссии, генерируйте картинки и открывайте награды</div>
     </div>
-    <div class="row">
-      <div style="flex:1"><label>Цвет 1</label><input type="color" id="color1" value="#7c6cff"></div>
-      <div style="flex:1"><label>Цвет 2</label><input type="color" id="color2" value="#ff6c9c"></div>
+    <div style="text-align:right;">
+      <div class="bp-xp" id="bpXp">0 <small>XP</small></div>
+      <div class="bp-sub">Уровень <b id="bpLevel">1</b> / 30</div>
     </div>
+    <button class="btn-gold" id="buyPremiumBP">⭐ Купить Premium Pass (500 💎)</button>
+  </div>
 
-    <div class="section-title">🔷 Фигуры</div>
-    <div>
-      <label>Форма</label>
-      <select id="shape">
-        <option value="circle">Круги</option>
-        <option value="square">Квадраты</option>
-        <option value="triangle">Треугольники</option>
-        <option value="hexagon">Шестиугольники</option>
-        <option value="star">Звёзды</option>
-        <option value="diamond">Ромбы</option>
-        <option value="mix">Микс</option>
-        <option value="premium-mix">Premium Mix (премиум)</option>
-      </select>
-    </div>
-    <div>
-      <label>Количество</label>
-      <div class="row"><input type="range" id="count" min="3" max="120" value="20"><span class="val" id="countVal">20</span></div>
-    </div>
-    <div>
-      <label>Размер</label>
-      <div class="row"><input type="range" id="size" min="10" max="160" value="60"><span class="val" id="sizeVal">60</span></div>
-    </div>
-    <div>
-      <label>Прозрачность</label>
-      <div class="row"><input type="range" id="opacity" min="10" max="100" value="70"><span class="val" id="opacityVal">70</span></div>
-    </div>
-  </aside>
+  <div class="tier-track" id="tierTrack"></div>
 
-  <!-- ===== ЦЕНТР: ПРЕВЬЮ ===== -->
-  <main class="stage">
-    <div id="svgWrap"></div>
-    <div class="buttons" style="width:100%; max-width:560px;">
-      <button class="btn-primary" id="regen">⟳ Перегенерировать</button>
-      <button class="btn-ghost" id="dlSvg">↓ SVG</button>
-      <button class="btn-ghost" id="dlPng">↓ PNG</button>
-    </div>
-    <div class="hint">Бесплатно: базовые формы и фон. <span style="color:var(--gold)">Plus</span> открывает Mesh, волны, анимацию, слои и экспорт до 4K.</div>
-  </main>
+  <div class="section-title" style="margin-top:14px;">🎁 Награды по уровням</div>
+  <div class="bp-track" id="bpTrack"></div>
+</div>
 
-  <!-- ===== ПРАВАЯ ПАНЕЛЬ: ЭФФЕКТЫ И ПРЕМИУМ ===== -->
-  <aside class="panel">
-    <div class="section-title">✨ Эффекты</div>
-    <div>
-      <label>Размытие</label>
-      <div class="row"><input type="range" id="blur" min="0" max="20" value="0"><span class="val" id="blurVal">0</span></div>
+<!-- ===== ВКЛАДКА: МИССИИ ===== -->
+<div class="tab-content" id="tab-missions">
+  <div class="grid-2">
+    <div class="card">
+      <h3>📋 Ежедневные миссии</h3>
+      <p>Обновляются каждый день. Приносите XP и 💎.</p>
+      <div id="dailyMissions" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
-    <div class="toggle-row">
-      <span>Виньетка</span>
-      <div class="toggle on" id="tVignette"></div>
+    <div class="card">
+      <h3>🎁 Ежедневная награда</h3>
+      <p>Заходите каждый день и забирайте награду. Серия увеличивает бонус.</p>
+      <div class="daily-grid" id="dailyGrid"></div>
+      <button class="btn-green" id="claimDaily">Забрать награду</button>
     </div>
-    <div class="toggle-row">
-      <span>Свечение (glow) <span class="badge-lock">PLUS</span></span>
-      <div class="toggle" id="tGlow"></div>
-    </div>
-    <div class="toggle-row">
-      <span>Зерно <span class="badge-lock">PLUS</span></span>
-      <div class="toggle" id="tGrain"></div>
-    </div>
-    <div class="toggle-row">
-      <span>Анимация <span class="badge-lock">PLUS</span></span>
-      <div class="toggle" id="tAnim"></div>
-    </div>
-    <div class="toggle-row">
-      <span>Симметрия <span class="badge-lock">PLUS</span></span>
-      <div class="toggle" id="tSymmetry"></div>
-    </div>
+  </div>
 
-    <div class="section-title">🧩 Слои <span class="badge-lock">PLUS</span></div>
-    <div id="layersList" style="display:flex; flex-direction:column; gap:6px;">
-      <div class="hint" style="text-align:left;">Доступно в Plus</div>
-    </div>
+  <div class="card" style="margin-top:12px;">
+    <h3>🏅 Достижения</h3>
+    <p>Долгосрочные цели. Каждое достижение даёт 💎 и XP.</p>
+    <div id="achievementsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+  </div>
+</div>
 
-    <div class="section-title">📐 Формат</div>
-    <div>
-      <label>Размер холста</label>
-      <select id="canvasSize">
-        <option value="800">800×800</option>
-        <option value="1200">1200×1200</option>
-        <option value="2000">2000×2000 <span class="badge-lock">PLUS</span></option>
-        <option value="4000">4000×4000 <span class="badge-lock">PLUS</span></option>
-      </select>
+<!-- ===== ВКЛАДКА: КОЛЛЕКЦИЯ ===== -->
+<div class="tab-content" id="tab-collection">
+  <div class="grid-2">
+    <div class="card">
+      <h3>🗃 Коллекция картинок</h3>
+      <p>Сохраняйте сгенерированные композиции. Чем реже — тем ценнее.</p>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn-primary" id="saveToCollection" style="flex:1;">💾 Сохранить текущую</button>
+      </div>
+      <div class="item-grid" id="collectionGrid"></div>
     </div>
+    <div class="card">
+      <h3>⚗️ Крафт</h3>
+      <p>Объединяйте 3 предмета одной редкости, чтобы получить предмет выше.</p>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn-ghost" id="craftCommon">3 Common → Rare</button>
+        <button class="btn-ghost" id="craftRare">3 Rare → Epic</button>
+        <button class="btn-gold" id="craftEpic">3 Epic → Legendary</button>
+      </div>
+      <div id="craftResult" class="hint" style="text-align:left;"></div>
+    </div>
+  </div>
+</div>
 
-    <div class="premium-banner" id="premiumBanner">
-      <h3>⚡ SVG-Generator+</h3>
-      <p>Откройте все эффекты, слои, анимацию и экспорт в высоком разрешении.</p>
-      <button class="btn-gold" id="openSub2">Оформить подписку</button>
-    </div>
-  </aside>
+<!-- ===== ВКЛАДКА: МАГАЗИН ===== -->
+<div class="tab-content" id="tab-shop">
+  <div class="card" style="margin-bottom:12px;">
+    <h3>🛒 Магазин</h3>
+    <p>Покупайте бустеры, скины и косметику за 💎. Бустеры влияют на генерацию и награды.</p>
+  </div>
+  <div class="shop-grid" id="shopGrid"></div>
+</div>
+
+<!-- ===== ВКЛАДКА: ПРОФИЛЬ ===== -->
+<div class="tab-content" id="tab-profile">
+  <div class="card" style="margin-bottom:12px;">
+    <h3>👤 Профиль</h3>
+    <p>Ваша статистика и активные бустеры.</p>
+  </div>
+  <div class="profile-grid" id="profileGrid"></div>
+  <div class="card" style="margin-top:12px;">
+    <h3>⚡ Активные бустеры</h3>
+    <div id="activeBoosters" style="display:flex; flex-direction:column; gap:8px;"></div>
+  </div>
+</div>
+
+<!-- ===== ВКЛАДКА: ЛИДЕРБОРД ===== -->
+<div class="tab-content" id="tab-leaders">
+  <div class="card" style="margin-bottom:12px;">
+    <h3>🏅 Лидерборд сезона</h3>
+    <p>Топ игроков по уровню Battle Pass. Вы — в списке.</p>
+  </div>
+  <div id="leaderboard" style="display:flex; flex-direction:column; gap:6px;"></div>
 </div>
 
 <!-- ===== МОДАЛКА ПОДПИСКИ ===== -->
 <div class="modal-overlay" id="subModal">
   <div class="modal">
     <h2>⚡ SVG-Generator+</h2>
-    <p style="text-align:center; font-size:.82rem; color:var(--muted);">Разблокируйте все премиум-функции</p>
-
+    <p style="text-align:center; font-size:.8rem; color:var(--muted);">Разблокируйте все премиум-функции</p>
     <div class="features-list">
       <div><span class="check">✓</span> Mesh и волновые фоны</div>
-      <div><span class="check">✓</span> Premium Mix фигур (звёзды, ромбы, шестиугольники)</div>
-      <div><span class="check">✓</span> Свечение, зерно, симметрия</div>
-      <div><span class="check">✓</span> Анимация SVG</div>
+      <div><span class="check">✓</span> Premium Mix фигур</div>
+      <div><span class="check">✓</span> Свечение, зерно, симметрия, анимация</div>
       <div><span class="check">✓</span> Слои (до 5)</div>
       <div><span class="check">✓</span> Экспорт до 4000×4000</div>
       <div><span class="check">✓</span> Без водяного знака</div>
+      <div><span class="check">✓</span> +50% XP и 💎 в Battle Pass</div>
     </div>
-
     <div class="price-row">
-      <div class="price-card" data-plan="month">
-        <div class="amount">299₽</div>
-        <div class="period">в месяц</div>
-      </div>
-      <div class="price-card selected" data-plan="year">
-        <div class="amount">1990₽</div>
-        <div class="period">в год</div>
-        <div class="save">−45% выгода</div>
-      </div>
+      <div class="price-card" data-plan="month"><div class="amount">299₽</div><div class="period">в месяц</div></div>
+      <div class="price-card selected" data-plan="year"><div class="amount">1990₽</div><div class="period">в год</div><div class="save">−45%</div></div>
     </div>
-
     <div class="pay-inputs">
       <input type="text" id="cardNum" placeholder="0000 0000 0000 0000" maxlength="19">
       <div class="row">
@@ -560,10 +701,9 @@
         <input type="text" id="cardCvc" placeholder="CVC" maxlength="3" style="flex:1">
       </div>
     </div>
-
     <button class="btn-gold" id="payBtn">Оплатить и активировать</button>
     <button class="btn-ghost" id="closeSub">Отмена</button>
-    <p style="font-size:.68rem; color:var(--muted); text-align:center;">Демо-режим: оплата имитируется, данные не отправляются.</p>
+    <p style="font-size:.66rem; color:var(--muted); text-align:center;">Демо-режим: оплата имитируется.</p>
   </div>
 </div>
 
@@ -574,8 +714,25 @@
 const state = {
   premium: false,
   plan: 'year',
+  xp: 0,
+  level: 1,
+  gems: 50,
+  bpXp: 0,
+  bpLevel: 1,
+  bpPremium: false,
+  bpClaimed: [],
+  missions: {},
+  achievements: {},
+  collection: [],
+  inventory: [],
+  boosters: [],
+  dailyStreak: 0,
+  lastDaily: null,
+  stats: { generations: 0, exports: 0, saved: 0, rareFound: 0, epicFound: 0, legendaryFound: 0 },
   layers: [{ id: 1, name: 'Слой 1', visible: true }],
-  activeLayer: 1
+  activeLayer: 1,
+  currentRarity: 'common',
+  currentSvg: ''
 };
 
 const $ = id => document.getElementById(id);
@@ -589,24 +746,86 @@ function hexToRgb(hex) {
   return { r: (v >> 16) & 255, g: (v >> 8) & 255, b: v & 255 };
 }
 
-function toast(msg) {
+function toast(msg, type = '') {
   const t = $('toast');
   t.textContent = msg;
-  t.classList.add('show');
+  t.className = 'toast show' + (type ? ' ' + type : '');
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ================= XP / LEVEL ================= */
+function xpForLevel(lvl) { return 100 + (lvl - 1) * 50; }
+
+function addXp(amount) {
+  const mult = state.premium ? 1.5 : 1;
+  amount = Math.round(amount * mult);
+  state.xp += amount;
+  while (state.xp >= xpForLevel(state.level)) {
+    state.xp -= xpForLevel(state.level);
+    state.level++;
+    toast('⭐ Уровень ' + state.level + '!', 'green');
+  }
+  addBpXp(amount);
+  updateHUD();
+}
+
+function addBpXp(amount) {
+  state.bpXp += amount;
+  while (state.bpXp >= 100 && state.bpLevel < 30) {
+    state.bpXp -= 100;
+    state.bpLevel++;
+    toast('🏆 Battle Pass: уровень ' + state.bpLevel + '!', 'green');
+  }
+  updateHUD();
+  renderBattlePass();
+}
+
+function addGems(amount) {
+  const mult = state.premium ? 1.5 : 1;
+  state.gems += Math.round(amount * mult);
+  updateHUD();
+}
+
+function updateHUD() {
+  $('hudLvl').textContent = state.level;
+  $('hudXp').textContent = state.xp + '/' + xpForLevel(state.level);
+  $('hudXpBar').style.width = Math.min(100, (state.xp / xpForLevel(state.level)) * 100) + '%';
+  $('hudGems').textContent = state.gems;
+  $('hudBp').textContent = state.bpLevel;
+  // бейдж на вкладке BP
+  const hasClaimable = state.bpLevel >= 1 && [...Array(state.bpLevel)].some((_, i) => !state.bpClaimed.includes(i + 1));
+  $('bpBadge').style.display = hasClaimable ? 'inline-block' : 'none';
 }
 
 /* ================= ПРЕМИУМ-ГЕЙТ ================= */
 function requirePremium(feature) {
   if (state.premium) return true;
-  toast('🔒 «' + feature + '» доступно в SVG-Generator+');
+  toast('🔒 «' + feature + '» доступно в Plus');
   openModal();
   return false;
 }
 
+/* ================= РЕДКОСТЬ ================= */
+function determineRarity() {
+  const r = Math.random();
+  const luck = state.boosters.some(b => b.id === 'luck') ? 1.5 : 1;
+  const chance = r * luck;
+  if (chance > 0.995) return 'legendary';
+  if (chance > 0.95) return 'epic';
+  if (chance > 0.75) return 'rare';
+  return 'common';
+}
+
+const rarityRewards = {
+  common: { xp: 5, gems: 1, label: 'Обычная' },
+  rare: { xp: 12, gems: 3, label: 'Редкая' },
+  epic: { xp: 25, gems: 8, label: 'Эпическая' },
+  legendary: { xp: 60, gems: 25, label: 'Легендарная' }
+};
+
 /* ================= ГЕНЕРАЦИЯ SVG ================= */
-function generateSVG() {
+function generateSVG(fromUser = true) {
   const W = +$('canvasSize').value;
   const H = W;
   const bgType = $('bgType').value;
@@ -625,10 +844,8 @@ function generateSVG() {
 
   const rgb1 = hexToRgb(c1), rgb2 = hexToRgb(c2);
 
-  let defs = '';
-  let bg = '';
+  let defs = '', bg = '';
 
-  /* --- ФОН --- */
   if (bgType === 'gradient') {
     const angle = randInt(0, 360);
     const rad = angle * Math.PI / 180;
@@ -643,28 +860,23 @@ function generateSVG() {
   } else if (bgType === 'noise') {
     defs += `<filter id="noiseFilter">
       <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/>
-      <feColorMatrix type="saturate" values="0"/>
-    </filter>`;
+      <feColorMatrix type="saturate" values="0"/></filter>`;
     bg = `<rect width="${W}" height="${H}" fill="${c1}"/>
           <rect width="${W}" height="${H}" fill="${c2}" opacity="0.35" filter="url(#noiseFilter)"/>`;
   } else if (bgType === 'mesh') {
     defs += `<radialGradient id="m1" cx="20%" cy="20%" r="60%">
-        <stop offset="0%" stop-color="${c1}" stop-opacity="0.9"/><stop offset="100%" stop-color="${c1}" stop-opacity="0"/>
-      </radialGradient>
+        <stop offset="0%" stop-color="${c1}" stop-opacity="0.9"/><stop offset="100%" stop-color="${c1}" stop-opacity="0"/></radialGradient>
       <radialGradient id="m2" cx="80%" cy="30%" r="60%">
-        <stop offset="0%" stop-color="${c2}" stop-opacity="0.9"/><stop offset="100%" stop-color="${c2}" stop-opacity="0"/>
-      </radialGradient>
+        <stop offset="0%" stop-color="${c2}" stop-opacity="0.9"/><stop offset="100%" stop-color="${c2}" stop-opacity="0"/></radialGradient>
       <radialGradient id="m3" cx="50%" cy="85%" r="65%">
-        <stop offset="0%" stop-color="#ffd166" stop-opacity="0.6"/><stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
-      </radialGradient>`;
+        <stop offset="0%" stop-color="#ffd166" stop-opacity="0.6"/><stop offset="100%" stop-color="#ffd166" stop-opacity="0"/></radialGradient>`;
     bg = `<rect width="${W}" height="${H}" fill="#0a0a12"/>
           <rect width="${W}" height="${H}" fill="url(#m1)"/>
           <rect width="${W}" height="${H}" fill="url(#m2)"/>
           <rect width="${W}" height="${H}" fill="url(#m3)"/>`;
   } else if (bgType === 'waves') {
     defs += `<linearGradient id="wgrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
-    </linearGradient>`;
+      <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>`;
     let waves = '';
     for (let i = 0; i < 6; i++) {
       const y = (i + 1) * H / 7;
@@ -675,7 +887,6 @@ function generateSVG() {
     bg = `<rect width="${W}" height="${H}" fill="url(#wgrad)"/>${waves}`;
   }
 
-  /* --- ФИЛЬТРЫ --- */
   let filterAttr = '';
   if (blur > 0) {
     defs += `<filter id="blurFilter" x="-20%" y="-20%" width="140%" height="140%">
@@ -685,18 +896,15 @@ function generateSVG() {
   if (glow) {
     defs += `<filter id="glowFilter" x="-50%" y="-50%" width="200%" height="200%">
       <feGaussianBlur stdDeviation="8" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>`;
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
   }
   if (grain) {
     defs += `<filter id="grainFilter">
       <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/>
       <feColorMatrix type="saturate" values="0"/>
-      <feComponentTransfer><feFuncA type="linear" slope="0.15"/></feComponentTransfer>
-    </filter>`;
+      <feComponentTransfer><feFuncA type="linear" slope="0.15"/></feComponentTransfer></filter>`;
   }
 
-  /* --- ФИГУРЫ --- */
   const shapeTypes = shapeMode === 'mix'
     ? ['circle', 'square', 'triangle']
     : shapeMode === 'premium-mix'
@@ -706,19 +914,14 @@ function generateSVG() {
   const shapesArr = [];
 
   function makeShape(type, cx, cy, s, rot, col, op) {
-    if (type === 'circle') {
-      return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(s/2).toFixed(1)}" fill="${col}" opacity="${op.toFixed(2)}"/>`;
-    }
-    if (type === 'square') {
-      return `<rect x="${(-s/2).toFixed(1)}" y="${(-s/2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" fill="${col}" opacity="${op.toFixed(2)}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
-    }
+    if (type === 'circle') return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(s/2).toFixed(1)}" fill="${col}" opacity="${op.toFixed(2)}"/>`;
+    if (type === 'square') return `<rect x="${(-s/2).toFixed(1)}" y="${(-s/2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" fill="${col}" opacity="${op.toFixed(2)}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
     if (type === 'triangle') {
       const h = s * 0.866;
       return `<polygon points="0,${(-h/2).toFixed(1)} ${(s/2).toFixed(1)},${(h/2).toFixed(1)} ${(-s/2).toFixed(1)},${(h/2).toFixed(1)}" fill="${col}" opacity="${op.toFixed(2)}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
     }
     if (type === 'hexagon') {
-      const r = s / 2;
-      const pts = [];
+      const r = s / 2, pts = [];
       for (let i = 0; i < 6; i++) {
         const a = Math.PI / 3 * i;
         pts.push(`${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`);
@@ -726,8 +929,7 @@ function generateSVG() {
       return `<polygon points="${pts.join(' ')}" fill="${col}" opacity="${op.toFixed(2)}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
     }
     if (type === 'star') {
-      const R = s / 2, r = R * 0.42;
-      const pts = [];
+      const R = s / 2, r = R * 0.42, pts = [];
       for (let i = 0; i < 10; i++) {
         const a = -Math.PI / 2 + Math.PI / 5 * i;
         const rad = i % 2 ? r : R;
@@ -744,18 +946,14 @@ function generateSVG() {
 
   for (let i = 0; i < count; i++) {
     const type = shapeTypes[randInt(0, shapeTypes.length - 1)];
-    const cx = rand(0, W);
-    const cy = rand(0, H);
+    const cx = rand(0, W), cy = rand(0, H);
     const s = rand(size * 0.4, size * 1.4);
     const rot = rand(0, 360);
     const t = Math.random();
     const col = `rgb(${Math.round(rgb1.r + (rgb2.r - rgb1.r) * t)},${Math.round(rgb1.g + (rgb2.g - rgb1.g) * t)},${Math.round(rgb1.b + (rgb2.b - rgb1.b) * t)})`;
     const op = rand(opacity * 0.5, opacity);
-
     shapesArr.push(makeShape(type, cx, cy, s, rot, col, op));
-
     if (symmetry) {
-      // отражения по горизонтали и вертикали
       shapesArr.push(makeShape(type, W - cx, cy, s, -rot, col, op));
       shapesArr.push(makeShape(type, cx, H - cy, s, -rot, col, op));
       shapesArr.push(makeShape(type, W - cx, H - cy, s, rot, col, op));
@@ -766,7 +964,6 @@ function generateSVG() {
   const glowAttr = glow ? ' filter="url(#glowFilter)"' : '';
   const animAttr = anim ? ' class="anim"' : '';
 
-  /* --- АНИМАЦИЯ --- */
   let animStyle = '';
   if (anim) {
     animStyle = `<style>
@@ -775,23 +972,16 @@ function generateSVG() {
     </style>`;
   }
 
-  /* --- ВИНЬЕТКА --- */
   let vignetteEl = '';
   if (vignette) {
     defs += `<radialGradient id="vig" cx="50%" cy="50%" r="75%">
       <stop offset="60%" stop-color="#000" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#000" stop-opacity="0.4"/>
-    </radialGradient>`;
+      <stop offset="100%" stop-color="#000" stop-opacity="0.4"/></radialGradient>`;
     vignetteEl = `<rect width="${W}" height="${H}" fill="url(#vig)"/>`;
   }
-
-  /* --- ЗЕРНО --- */
   let grainEl = '';
-  if (grain) {
-    grainEl = `<rect width="${W}" height="${H}" filter="url(#grainFilter)" opacity="0.6"/>`;
-  }
+  if (grain) grainEl = `<rect width="${W}" height="${H}" filter="url(#grainFilter)" opacity="0.6"/>`;
 
-  /* --- ВОДЯНОЙ ЗНАК (бесплатный план) --- */
   let watermark = '';
   if (!state.premium) {
     watermark = `<text x="${W - 20}" y="${H - 20}" text-anchor="end" font-family="sans-serif" font-size="${W * 0.025}" fill="#ffffff" opacity="0.35">SVG Generator</text>`;
@@ -801,15 +991,30 @@ function generateSVG() {
   <defs>${defs}</defs>
   ${animStyle}
   ${bg}
-  <g${filterAttr}${glowAttr}${animAttr}>
-    ${shapes}
-  </g>
+  <g${filterAttr}${glowAttr}${animAttr}>${shapes}</g>
   ${grainEl}
   ${vignetteEl}
   ${watermark}
 </svg>`;
 
   svgWrap.innerHTML = svg;
+  state.currentSvg = svg;
+
+  if (fromUser) {
+    state.stats.generations++;
+    const rarity = determineRarity();
+    state.currentRarity = rarity;
+    const r = rarityRewards[rarity];
+    addXp(r.xp);
+    addGems(r.gems);
+    if (rarity === 'rare') state.stats.rareFound++;
+    if (rarity === 'epic') state.stats.epicFound++;
+    if (rarity === 'legendary') state.stats.legendaryFound++;
+    if (rarity !== 'common') toast(`✨ ${r.label} композиция! +${r.xp} XP, +${r.gems} 💎`, rarity === 'legendary' ? 'green' : '');
+    updateMissionsProgress('generate');
+    updateMissionsProgress('rarity_' + rarity);
+    saveState();
+  }
   return svg;
 }
 
@@ -828,34 +1033,26 @@ document.querySelectorAll('.preset-btn').forEach(btn => {
     const p = presets[btn.dataset.preset];
     if (!p) return;
     const needsPremium = p.bgType === 'mesh' || p.bgType === 'waves' || p.shape === 'premium-mix' || p.glow || p.grain;
-    if (needsPremium && !state.premium) {
-      toast('🔒 Этот пресет содержит премиум-функции');
-      openModal();
-      return;
-    }
-    $('color1').value = p.color1;
-    $('color2').value = p.color2;
-    $('bgType').value = p.bgType;
-    $('shape').value = p.shape;
+    if (needsPremium && !state.premium) { toast('🔒 Пресет содержит Plus-функции'); openModal(); return; }
+    $('color1').value = p.color1; $('color2').value = p.color2;
+    $('bgType').value = p.bgType; $('shape').value = p.shape;
     $('count').value = p.count; $('countVal').textContent = p.count;
     $('size').value = p.size; $('sizeVal').textContent = p.size;
     $('opacity').value = p.opacity; $('opacityVal').textContent = p.opacity;
     $('blur').value = p.blur; $('blurVal').textContent = p.blur;
     if (p.glow) $('tGlow').classList.add('on');
     if (p.grain) $('tGrain').classList.add('on');
-    generateSVG();
+    generateSVG(true);
+    updateMissionsProgress('preset');
     toast('✨ Пресет применён');
   });
 });
 
 /* ================= ПОДПИСКА ================= */
 const subModal = $('subModal');
-
 function openModal() { subModal.classList.add('open'); }
 function closeModal() { subModal.classList.remove('open'); }
-
 $('openSub').addEventListener('click', openModal);
-$('openSub2').addEventListener('click', openModal);
 $('closeSub').addEventListener('click', closeModal);
 subModal.addEventListener('click', e => { if (e.target === subModal) closeModal(); });
 
@@ -867,7 +1064,6 @@ document.querySelectorAll('.price-card').forEach(card => {
   });
 });
 
-// форматирование номера карты
 $('cardNum').addEventListener('input', e => {
   let v = e.target.value.replace(/\D/g, '').slice(0, 16);
   e.target.value = v.replace(/(\d{4})(?=\d)/g, '$1 ');
@@ -877,77 +1073,437 @@ $('cardExp').addEventListener('input', e => {
   if (v.length >= 3) v = v.slice(0, 2) + '/' + v.slice(2);
   e.target.value = v;
 });
-$('cardCvc').addEventListener('input', e => {
-  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3);
-});
+$('cardCvc').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3); });
 
 $('payBtn').addEventListener('click', () => {
   const num = $('cardNum').value.replace(/\s/g, '');
-  const exp = $('cardExp').value;
-  const cvc = $('cardCvc').value;
-
-  if (num.length !== 16) { toast('⚠️ Введите 16 цифр карты'); return; }
-  if (exp.length !== 5) { toast('⚠️ Введите срок MM/YY'); return; }
-  if (cvc.length !== 3) { toast('⚠️ Введите CVC'); return; }
-
+  if (num.length !== 16) { toast('⚠️ Введите 16 цифр', 'red'); return; }
+  if ($('cardExp').value.length !== 5) { toast('⚠️ Введите срок', 'red'); return; }
+  if ($('cardCvc').value.length !== 3) { toast('⚠️ Введите CVC', 'red'); return; }
   $('payBtn').textContent = 'Обработка...';
   $('payBtn').disabled = true;
-
   setTimeout(() => {
     state.premium = true;
     closeModal();
     updateSubscriptionUI();
-    generateSVG();
-    toast('🎉 Подписка активирована! Все функции открыты');
+    generateSVG(false);
+    toast('🎉 Plus активирован!', 'green');
     $('payBtn').textContent = 'Оплатить и активировать';
     $('payBtn').disabled = false;
-  }, 1400);
+    saveState();
+  }, 1200);
 });
 
 function updateSubscriptionUI() {
-  const badge = $('subBadge');
-  const status = $('subStatus');
   if (state.premium) {
-    badge.classList.add('active');
-    const label = state.plan === 'month' ? 'Plus · Месяц' : 'Plus · Год';
-    status.textContent = label;
-    $('openSub').textContent = '✓ Активна';
-    $('premiumBanner').style.display = 'none';
-    // разблокировать премиум-опции
+    $('openSub').textContent = '✓ Plus';
     document.querySelectorAll('.badge-lock').forEach(b => b.style.display = 'none');
   } else {
-    badge.classList.remove('active');
-    status.textContent = 'Бесплатный план';
-    $('openSub').textContent = '⚡ Подписка';
+    $('openSub').textContent = '⚡ Plus';
   }
 }
 
-/* ================= ТОГГЛЫ ================= */
-const premiumToggles = {
-  tGlow: 'Свечение',
-  tGrain: 'Зерно',
-  tAnim: 'Анимация',
-  tSymmetry: 'Симметрия'
-};
+/* ================= BATTLE PASS ================= */
+const bpRewards = [
+  { tier: 1, reward: '5 💎', icon: '💎', desc: 'Старт сезона' },
+  { tier: 2, reward: 'Пресет Neon', icon: '🌈', desc: 'Эксклюзив' },
+  { tier: 3, reward: '10 💎', icon: '💎', desc: 'Валюта' },
+  { tier: 4, reward: 'Бустер XP ×1.5', icon: '⚡', desc: 'На 1 час' },
+  { tier: 5, reward: '20 💎', icon: '💎', desc: 'Валюта' },
+  { tier: 6, reward: 'Скин «Aurora»', icon: '🎨', desc: 'Косметика' },
+  { tier: 7, reward: 'Бустер Luck', icon: '🍀', desc: 'Редкие картинки' },
+  { tier: 8, reward: '30 💎', icon: '💎', desc: 'Валюта' },
+  { tier: 9, reward: 'Скин «Cyber»', icon: '🤖', desc: 'Косметика' },
+  { tier: 10, reward: '50 💎', icon: '💎', desc: 'Крупная награда' },
+  { tier: 12, reward: 'Бустер XP ×2', icon: '⚡', desc: 'На 1 час' },
+  { tier: 15, reward: '100 💎', icon: '💎', desc: 'Крупная награда' },
+  { tier: 18, reward: 'Легендарный скин', icon: '👑', desc: 'Эксклюзив' },
+  { tier: 20, reward: '200 💎', icon: '💎', desc: 'Мега-награда' },
+  { tier: 25, reward: 'Скин «Genesis»', icon: '🌌', desc: 'Легендарный' },
+  { tier: 30, reward: '500 💎 + титул', icon: '🏆', desc: 'Финал сезона' }
+];
 
-Object.keys(premiumToggles).forEach(id => {
-  const el = $(id);
-  el.addEventListener('click', () => {
-    if (!state.premium && !el.classList.contains('on')) {
-      requirePremium(premiumToggles[id]);
-      return;
-    }
-    el.classList.toggle('on');
-    generateSVG();
+function renderBattlePass() {
+  // прогресс-трек
+  const track = $('tierTrack');
+  track.innerHTML = '';
+  for (let i = 1; i <= 30; i++) {
+    const node = document.createElement('div');
+    node.className = 'tier-node' + (i <= state.bpLevel ? ' unlocked' : '') + (i === state.bpLevel ? ' current' : '');
+    node.textContent = i;
+    track.appendChild(node);
+  }
+  $('bpXp').innerHTML = state.bpXp + ' <small>XP</small>';
+  $('bpLevel').textContent = state.bpLevel;
+
+  // награды
+  const bpTrack = $('bpTrack');
+  bpTrack.innerHTML = '';
+  bpRewards.forEach(r => {
+    const tier = document.createElement('div');
+    const unlocked = r.tier <= state.bpLevel;
+    const claimed = state.bpClaimed.includes(r.tier);
+    tier.className = 'bp-tier ' + (claimed ? 'unlocked' : unlocked ? 'claimable' : 'locked');
+    tier.innerHTML = `
+      <div class="tier-num">Уровень ${r.tier}</div>
+      <div class="tier-reward">
+        <span class="icon">${r.icon}</span>
+        <div><div>${r.reward}</div><div class="desc">${r.desc}</div></div>
+      </div>
+      ${claimed ? '<div class="claimed-mark">✓ Получено</div>'
+        : unlocked ? '<button class="claim-btn" data-tier="' + r.tier + '">Забрать</button>'
+        : '<div class="lock-mark">🔒 Нужен ' + r.tier + ' ур.</div>'}
+    `;
+    bpTrack.appendChild(tier);
   });
+
+  bpTrack.querySelectorAll('.claim-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = +btn.dataset.tier;
+      if (state.bpClaimed.includes(t)) return;
+      state.bpClaimed.push(t);
+      const r = bpRewards.find(x => x.tier === t);
+      // выдать награду
+      if (r.reward.includes('💎')) {
+        const m = r.reward.match(/(\d+)/);
+        if (m) addGems(+m[1]);
+      }
+      if (r.reward.includes('Бустер')) {
+        state.boosters.push({ id: r.reward.includes('Luck') ? 'luck' : 'xp', name: r.reward, expires: Date.now() + 3600000 });
+      }
+      toast('🎁 Получено: ' + r.reward, 'green');
+      addXp(20);
+      renderBattlePass();
+      updateHUD();
+      saveState();
+    });
+  });
+}
+
+$('buyPremiumBP').addEventListener('click', () => {
+  if (state.bpPremium) { toast('Premium Pass уже активен'); return; }
+  if (state.gems < 500) { toast('Недостаточно 💎 (нужно 500)', 'red'); return; }
+  state.gems -= 500;
+  state.bpPremium = true;
+  toast('⭐ Premium Battle Pass активирован!', 'green');
+  updateHUD();
+  saveState();
 });
 
-$('tVignette').addEventListener('click', () => {
-  $('tVignette').classList.toggle('on');
-  generateSVG();
+/* ================= МИССИИ ================= */
+const dailyMissionDefs = [
+  { id: 'gen5', title: 'Сгенерировать 5 картинок', target: 5, reward: { xp: 30, gems: 5 }, icon: '🎨' },
+  { id: 'rare1', title: 'Получить редкую картинку', target: 1, reward: { xp: 25, gems: 10 }, icon: '✨' },
+  { id: 'preset1', title: 'Применить пресет', target: 1, reward: { xp: 15, gems: 3 }, icon: '🎯' },
+  { id: 'save1', title: 'Сохранить в коллекцию', target: 1, reward: { xp: 20, gems: 5 }, icon: '💾' },
+  { id: 'export1', title: 'Экспортировать картинку', target: 1, reward: { xp: 15, gems: 3 }, icon: '📤' }
+];
+
+function initMissions() {
+  dailyMissionDefs.forEach(m => {
+    if (!state.missions[m.id]) state.missions[m.id] = { progress: 0, claimed: false };
+  });
+}
+
+function updateMissionsProgress(type) {
+  const map = {
+    generate: 'gen5',
+    rarity_rare: 'rare1',
+    rarity_epic: 'rare1',
+    rarity_legendary: 'rare1',
+    preset: 'preset1',
+    save: 'save1',
+    export: 'export1'
+  };
+  const id = map[type];
+  if (!id) return;
+  const m = state.missions[id];
+  if (!m || m.claimed) return;
+  const def = dailyMissionDefs.find(x => x.id === id);
+  m.progress = Math.min(def.target, m.progress + 1);
+  renderMissions();
+  saveState();
+}
+
+function renderMissions() {
+  const container = $('dailyMissions');
+  container.innerHTML = '';
+  dailyMissionDefs.forEach(def => {
+    const m = state.missions[def.id] || { progress: 0, claimed: false };
+    const done = m.progress >= def.target;
+    const el = document.createElement('div');
+    el.className = 'mission' + (m.claimed ? ' done' : '');
+    el.innerHTML = `
+      <div class="m-icon">${def.icon}</div>
+      <div class="m-body">
+        <div class="m-title">${def.title}</div>
+        <div class="m-progress">Прогресс: <b>${m.progress}/${def.target}</b></div>
+        <div class="m-reward">+${def.reward.xp} XP · +${def.reward.gems} 💎</div>
+      </div>
+      ${m.claimed ? '<div style="color:var(--green);font-weight:700;">✓</div>'
+        : done ? '<button class="btn-gold" style="flex:none;min-width:auto;padding:6px 10px;font-size:.72rem;" data-claim="' + def.id + '">Забрать</button>'
+        : '<div style="color:var(--muted);font-size:.72rem;">В процессе</div>'}
+    `;
+    container.appendChild(el);
+  });
+  container.querySelectorAll('[data-claim]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.claim;
+      const def = dailyMissionDefs.find(x => x.id === id);
+      if (!def || state.missions[id].claimed) return;
+      state.missions[id].claimed = true;
+      addXp(def.reward.xp);
+      addGems(def.reward.gems);
+      toast('📋 Миссия выполнена!', 'green');
+      renderMissions();
+      saveState();
+    });
+  });
+}
+
+/* ================= ЕЖЕДНЕВКА ================= */
+function renderDaily() {
+  const grid = $('dailyGrid');
+  grid.innerHTML = '';
+  const rewards = ['5💎', '10💎', '15💎', '20💎', '30💎', '50💎', '100💎'];
+  for (let i = 0; i < 7; i++) {
+    const day = document.createElement('div');
+    const claimed = i < state.dailyStreak;
+    const today = i === state.dailyStreak;
+    day.className = 'daily-day' + (claimed ? ' claimed' : today ? ' today' : i > state.dailyStreak ? ' future' : '');
+    day.innerHTML = `<div class="d-num">Д${i + 1}</div><div class="d-reward">${rewards[i]}</div>`;
+    grid.appendChild(day);
+  }
+}
+
+$('claimDaily').addEventListener('click', () => {
+  const today = new Date().toDateString();
+  if (state.lastDaily === today) { toast('Сегодня уже забрали', 'red'); return; }
+  state.lastDaily = today;
+  const reward = [5, 10, 15, 20, 30, 50, 100][Math.min(state.dailyStreak, 6)];
+  addGems(reward);
+  state.dailyStreak = Math.min(7, state.dailyStreak + 1);
+  addXp(20);
+  toast(`🎁 Ежедневная награда: +${reward} 💎`, 'green');
+  renderDaily();
+  saveState();
 });
 
-/* ================= СЛОИ (ПРЕМИУМ) ================= */
+/* ================= ДОСТИЖЕНИЯ ================= */
+const achievementDefs = [
+  { id: 'ach_gen10', title: 'Первые 10 генераций', target: 10, stat: 'generations', reward: 20 },
+  { id: 'ach_gen50', title: '50 генераций', target: 50, stat: 'generations', reward: 50 },
+  { id: 'ach_gen100', title: '100 генераций', target: 100, stat: 'generations', reward: 150 },
+  { id: 'ach_rare10', title: '10 редких картинок', target: 10, stat: 'rareFound', reward: 40 },
+  { id: 'ach_epic5', title: '5 эпических картинок', target: 5, stat: 'epicFound', reward: 80 },
+  { id: 'ach_leg1', title: 'Первая легендарка', target: 1, stat: 'legendaryFound', reward: 200 },
+  { id: 'ach_export10', title: '10 экспортов', target: 10, stat: 'exports', reward: 30 }
+];
+
+function renderAchievements() {
+  const container = $('achievementsList');
+  container.innerHTML = '';
+  achievementDefs.forEach(a => {
+    const cur = state.stats[a.stat] || 0;
+    const done = cur >= a.target;
+    const claimed = state.achievements[a.id];
+    const el = document.createElement('div');
+    el.className = 'mission' + (claimed ? ' done' : '');
+    el.innerHTML = `
+      <div class="m-icon">🏅</div>
+      <div class="m-body">
+        <div class="m-title">${a.title}</div>
+        <div class="m-progress">Прогресс: <b>${Math.min(cur, a.target)}/${a.target}</b></div>
+        <div class="m-reward">+${a.reward} 💎</div>
+      </div>
+      ${claimed ? '<div style="color:var(--green);font-weight:700;">✓</div>'
+        : done ? '<button class="btn-gold" style="flex:none;min-width:auto;padding:6px 10px;font-size:.72rem;" data-ach="' + a.id + '">Забрать</button>'
+        : '<div style="color:var(--muted);font-size:.72rem;">Не выполнено</div>'}
+    `;
+    container.appendChild(el);
+  });
+  container.querySelectorAll('[data-ach]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.ach;
+      if (state.achievements[id]) return;
+      const a = achievementDefs.find(x => x.id === id);
+      state.achievements[id] = true;
+      addGems(a.reward);
+      toast('🏅 Достижение получено!', 'green');
+      renderAchievements();
+      saveState();
+    });
+  });
+}
+
+/* ================= КОЛЛЕКЦИЯ / КРАФТ ================= */
+$('saveToCollection').addEventListener('click', () => {
+  if (!state.currentSvg) { toast('Сначала сгенерируйте картинку', 'red'); return; }
+  const item = {
+    id: Date.now(),
+    rarity: state.currentRarity,
+    svg: state.currentSvg,
+    date: new Date().toLocaleDateString()
+  };
+  state.collection.push(item);
+  state.stats.saved++;
+  addXp(10);
+  updateMissionsProgress('save');
+  toast('💾 Сохранено в коллекцию', 'green');
+  renderCollection();
+  saveState();
+});
+
+function renderCollection() {
+  const grid = $('collectionGrid');
+  grid.innerHTML = '';
+  if (!state.collection.length) {
+    grid.innerHTML = '<div class="hint">Коллекция пуста. Сгенерируйте и сохраните картинку.</div>';
+    return;
+  }
+  state.collection.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `
+      <div class="icon" style="width:100%;height:60px;border-radius:6px;overflow:hidden;">${item.svg}</div>
+      <div class="name">${item.date}</div>
+      <div class="rarity ${item.rarity}">${item.rarity}</div>
+    `;
+    grid.appendChild(el);
+  });
+}
+
+function craft(target, needed, result) {
+  const items = state.collection.filter(x => x.rarity === needed);
+  if (items.length < 3) { toast('Нужно 3 предмета редкости ' + needed, 'red'); return; }
+  const removed = items.slice(0, 3).map(x => x.id);
+  state.collection = state.collection.filter(x => !removed.includes(x.id));
+  state.collection.push({ id: Date.now(), rarity: result, svg: state.currentSvg || '', date: new Date().toLocaleDateString() });
+  toast(`⚗️ Крафт: 3 ${needed} → ${result}`, 'green');
+  addXp(15);
+  renderCollection();
+  saveState();
+}
+
+$('craftCommon').addEventListener('click', () => craft('common', 'common', 'rare'));
+$('craftRare').addEventListener('click', () => craft('rare', 'rare', 'epic'));
+$('craftEpic').addEventListener('click', () => craft('epic', 'epic', 'legendary'));
+
+/* ================= МАГАЗИН ================= */
+const shopItems = [
+  { id: 'luck', icon: '🍀', name: 'Бустер удачи', desc: 'Повышает шанс редких картинок в 1.5×', price: 50 },
+  { id: 'xp', icon: '⚡', name: 'Бустер XP', desc: '+50% XP на 1 час', price: 40 },
+  { id: 'skin_aurora', icon: '🎨', name: 'Скин «Aurora»', desc: 'Косметический скин профиля', price: 80 },
+  { id: 'skin_cyber', icon: '🤖', name: 'Скин «Cyber»', desc: 'Косметический скин профиля', price: 100 },
+  { id: 'premium_bp', icon: '⭐', name: 'Premium Battle Pass', desc: 'Открывает премиум-награды', price: 500 },
+  { id: 'gems_pack', icon: '💎', name: 'Пак 100 💎', desc: 'Просто валюта', price: 100 }
+];
+
+function renderShop() {
+  const grid = $('shopGrid');
+  grid.innerHTML = '';
+  shopItems.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'shop-item';
+    el.innerHTML = `
+      <div class="s-icon">${item.icon}</div>
+      <div class="s-name">${item.name}</div>
+      <div class="s-desc">${item.desc}</div>
+      <div class="s-price">${item.price} 💎</div>
+      <button class="btn-primary" data-buy="${item.id}">Купить</button>
+    `;
+    grid.appendChild(el);
+  });
+  grid.querySelectorAll('[data-buy]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = shopItems.find(x => x.id === btn.dataset.buy);
+      if (!item) return;
+      if (state.gems < item.price) { toast('Недостаточно 💎', 'red'); return; }
+      state.gems -= item.price;
+      if (item.id === 'premium_bp') {
+        if (state.bpPremium) { toast('Уже активен'); state.gems += item.price; return; }
+        state.bpPremium = true;
+        toast('⭐ Premium Battle Pass активирован!', 'green');
+      } else if (item.id === 'gems_pack') {
+        addGems(100);
+      } else if (item.id === 'luck' || item.id === 'xp') {
+        state.boosters.push({ id: item.id, name: item.name, expires: Date.now() + 3600000 });
+      } else {
+        state.inventory.push(item.id);
+      }
+      updateHUD();
+      renderShop();
+      renderProfile();
+      saveState();
+    });
+  });
+}
+
+/* ================= ПРОФИЛЬ ================= */
+function renderProfile() {
+  const grid = $('profileGrid');
+  grid.innerHTML = '';
+  const stats = [
+    { big: state.level, label: 'Уровень' },
+    { big: state.bpLevel, label: 'Battle Pass' },
+    { big: state.gems, label: '💎 Гемы' },
+    { big: state.stats.generations, label: 'Генераций' },
+    { big: state.stats.exports, label: 'Экспортов' },
+    { big: state.stats.saved, label: 'В коллекции' },
+    { big: state.stats.rareFound, label: 'Редких' },
+    { big: state.stats.epicFound, label: 'Эпических' },
+    { big: state.stats.legendaryFound, label: 'Легендарных' }
+  ];
+  stats.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'stat-box';
+    el.innerHTML = `<div class="big">${s.big}</div><div class="label">${s.label}</div>`;
+    grid.appendChild(el);
+  });
+
+  const boostersEl = $('activeBoosters');
+  boostersEl.innerHTML = '';
+  const active = state.boosters.filter(b => b.expires > Date.now());
+  state.boosters = active;
+  if (!active.length) {
+    boostersEl.innerHTML = '<div class="hint">Нет активных бустеров</div>';
+  } else {
+    active.forEach(b => {
+      const el = document.createElement('div');
+      el.className = 'toggle-row';
+      el.innerHTML = `<span>${b.name}</span><span style="color:var(--green);font-size:.74rem;">до ${new Date(b.expires).toLocaleTimeString()}</span>`;
+      boostersEl.appendChild(el);
+    });
+  }
+}
+
+/* ================= ЛИДЕРБОРД ================= */
+const leaderNames = ['NeonMaster', 'VectorQueen', 'PixelWizard', 'SVG_Knight', 'AuroraDream', 'CyberArtist', 'GradientKing', 'ShapeShifter', 'VectorViking', 'PixelPirate'];
+
+function renderLeaderboard() {
+  const container = $('leaderboard');
+  const players = leaderNames.map((name, i) => ({
+    name,
+    level: randInt(15, 30) - i * 0.3,
+    bp: randInt(10, 30)
+  }));
+  players.push({ name: 'Вы', level: state.level, bp: state.bpLevel, me: true });
+  players.sort((a, b) => b.bp - a.bp);
+
+  container.innerHTML = '';
+  players.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'leader-row' + (p.me ? ' me' : '');
+    el.innerHTML = `
+      <span class="rank">#${i + 1}</span>
+      <span class="name">${p.name}</span>
+      <span class="lvl">BP ${p.bp}</span>
+    `;
+    container.appendChild(el);
+  });
+}
+
+/* ================= СЛОИ ================= */
 function renderLayers() {
   const list = $('layersList');
   if (!state.premium) {
@@ -977,7 +1533,7 @@ function renderLayers() {
         state.layers.push({ id: nid, name: 'Слой ' + nid, visible: true });
       }
       renderLayers();
-      generateSVG();
+      generateSVG(false);
     });
   });
 }
@@ -985,32 +1541,27 @@ function renderLayers() {
 /* ================= СКАЧИВАНИЕ ================= */
 $('dlSvg').addEventListener('click', () => {
   const size = +$('canvasSize').value;
-  if (size > 2000 && !state.premium) {
-    requirePremium('Экспорт ' + size + '×' + size);
-    return;
-  }
-  const svg = svgWrap.innerHTML;
-  const blob = new Blob([svg], { type: 'image/svg+xml' });
-  const url = URL.createObjectURL(blob);
+  if (size > 2000 && !state.premium) { requirePremium('Экспорт ' + size); return; }
+  const blob = new Blob([state.currentSvg], { type: 'image/svg+xml' });
   const a = document.createElement('a');
-  a.href = url;
+  a.href = URL.createObjectURL(blob);
   a.download = 'generated-' + Date.now() + '.svg';
   a.click();
-  URL.revokeObjectURL(url);
+  URL.revokeObjectURL(a.href);
+  state.stats.exports++;
+  updateMissionsProgress('export');
+  toast('📤 Экспорт SVG', 'green');
+  saveState();
 });
 
 $('dlPng').addEventListener('click', () => {
   const size = +$('canvasSize').value;
-  if (size > 2000 && !state.premium) {
-    requirePremium('Экспорт ' + size + '×' + size);
-    return;
-  }
-  const svg = svgWrap.innerHTML;
+  if (size > 2000 && !state.premium) { requirePremium('Экспорт ' + size); return; }
   const canvas = document.createElement('canvas');
   canvas.width = size; canvas.height = size;
   const ctx = canvas.getContext('2d');
   const img = new Image();
-  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  const blob = new Blob([state.currentSvg], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   img.onload = () => {
     ctx.drawImage(img, 0, 0, size, size);
@@ -1021,46 +1572,115 @@ $('dlPng').addEventListener('click', () => {
       a.download = 'generated-' + Date.now() + '.png';
       a.click();
       URL.revokeObjectURL(a.href);
+      state.stats.exports++;
+      updateMissionsProgress('export');
+      toast('📤 Экспорт PNG', 'green');
+      saveState();
     }, 'image/png');
   };
   img.src = url;
 });
 
-/* ================= ОБРАБОТЧИКИ UI ================= */
+/* ================= ОБРАБОТЧИКИ ================= */
 $('count').addEventListener('input', e => $('countVal').textContent = e.target.value);
 $('size').addEventListener('input', e => $('sizeVal').textContent = e.target.value);
 $('opacity').addEventListener('input', e => $('opacityVal').textContent = e.target.value);
 $('blur').addEventListener('input', e => $('blurVal').textContent = e.target.value);
 
-$('regen').addEventListener('click', generateSVG);
+$('regen').addEventListener('click', () => generateSVG(true));
 
-['bgType','color1','color2','count','size','opacity','shape','blur','canvasSize'].forEach(id => {
+['bgType', 'color1', 'color2', 'count', 'size', 'opacity', 'shape', 'blur', 'canvasSize'].forEach(id => {
   $(id).addEventListener('input', e => {
-    // проверка премиум-опций
     if (id === 'bgType' && (e.target.value === 'mesh' || e.target.value === 'waves') && !state.premium) {
-      e.target.value = 'gradient';
-      requirePremium(e.target.value === 'mesh' ? 'Mesh-фон' : 'Волновой фон');
-      return;
+      e.target.value = 'gradient'; requirePremium('Mesh/волны'); return;
     }
     if (id === 'shape' && e.target.value === 'premium-mix' && !state.premium) {
-      e.target.value = 'mix';
-      requirePremium('Premium Mix фигур');
-      return;
+      e.target.value = 'mix'; requirePremium('Premium Mix'); return;
     }
     if (id === 'canvasSize' && +e.target.value > 2000 && !state.premium) {
-      e.target.value = '1200';
-      requirePremium('Большой размер холста');
-      return;
+      e.target.value = '1200'; requirePremium('Большой холст'); return;
     }
-    generateSVG();
+    generateSVG(false);
   });
-  $(id).addEventListener('change', () => generateSVG());
 });
 
+const premiumToggles = { tGlow: 'Свечение', tGrain: 'Зерно', tAnim: 'Анимация', tSymmetry: 'Симметрия' };
+Object.keys(premiumToggles).forEach(id => {
+  const el = $(id);
+  el.addEventListener('click', () => {
+    if (!state.premium && !el.classList.contains('on')) { requirePremium(premiumToggles[id]); return; }
+    el.classList.toggle('on');
+    generateSVG(false);
+  });
+});
+$('tVignette').addEventListener('click', () => { $('tVignette').classList.toggle('on'); generateSVG(false); });
+
+/* ================= ВКЛАДКИ ================= */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    $('tab-' + tab.dataset.tab).classList.add('active');
+    if (tab.dataset.tab === 'bp') renderBattlePass();
+    if (tab.dataset.tab === 'missions') { renderMissions(); renderDaily(); renderAchievements(); }
+    if (tab.dataset.tab === 'collection') renderCollection();
+    if (tab.dataset.tab === 'shop') renderShop();
+    if (tab.dataset.tab === 'profile') renderProfile();
+    if (tab.dataset.tab === 'leaders') renderLeaderboard();
+  });
+});
+
+/* ================= СОХРАНЕНИЕ ================= */
+function saveState() {
+  try {
+    localStorage.setItem('svg_gen_v3', JSON.stringify({
+      premium: state.premium, plan: state.plan,
+      xp: state.xp, level: state.level, gems: state.gems,
+      bpXp: state.bpXp, bpLevel: state.bpLevel, bpPremium: state.bpPremium,
+      bpClaimed: state.bpClaimed, missions: state.missions,
+      achievements: state.achievements, collection: state.collection,
+      inventory: state.inventory, boosters: state.boosters,
+      dailyStreak: state.dailyStreak, lastDaily: state.lastDaily,
+      stats: state.stats
+    }));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('svg_gen_v3');
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    Object.assign(state, d);
+    // фильтр истёкших бустеров
+    state.boosters = (state.boosters || []).filter(b => b.expires > Date.now());
+  } catch (e) {}
+}
+
 /* ================= СТАРТ ================= */
+loadState();
+initMissions();
 updateSubscriptionUI();
+updateHUD();
 renderLayers();
-generateSVG();
+renderBattlePass();
+renderMissions();
+renderDaily();
+renderAchievements();
+renderCollection();
+renderShop();
+renderProfile();
+renderLeaderboard();
+generateSVG(false);
+
+// периодическое обновление бустеров
+setInterval(() => {
+  const before = state.boosters.length;
+  state.boosters = state.boosters.filter(b => b.expires > Date.now());
+  if (state.boosters.length !== before) renderProfile();
+}, 30000);
+
 </script>
 </body>
 </html>
