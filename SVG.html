@@ -3,99 +3,232 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SVG Картинка Генератор</title>
+<title>SVG Generator+ — Профессиональный генератор</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0e0e16;
+    --panel: #181824;
+    --panel-2: #1e1e2e;
+    --border: #2a2a40;
+    --accent: #7c6cff;
+    --accent-2: #ff6c9c;
+    --gold: #ffc857;
+    --text: #e8e8f0;
+    --muted: #8a8aa8;
+  }
   body {
     font-family: 'Segoe UI', system-ui, sans-serif;
-    background: #12121a;
-    color: #e8e8f0;
+    background: var(--bg);
+    color: var(--text);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 24px;
-    gap: 20px;
+    padding: 20px;
+    gap: 16px;
   }
-  h1 { font-size: 1.6rem; font-weight: 600; letter-spacing: .5px; }
-  h1 span { color: #7c6cff; }
 
-  .layout {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
+  /* ===== ШАПКА ===== */
+  header {
     width: 100%;
-    max-width: 1100px;
+    max-width: 1200px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .logo {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: .5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo .plus {
+    background: linear-gradient(135deg, var(--gold), #ff9c3c);
+    color: #1a1a1a;
+    font-size: .7rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+  .logo span.accent { color: var(--accent); }
+
+  .sub-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: .82rem;
+    font-weight: 600;
+    background: var(--panel);
+    border: 1px solid var(--border);
+  }
+  .sub-badge.active {
+    background: linear-gradient(135deg, rgba(255,200,87,.15), rgba(255,156,60,.1));
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .sub-badge .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--muted);
+  }
+  .sub-badge.active .dot { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+
+  /* ===== МАКЕТ ===== */
+  .layout {
+    display: grid;
+    grid-template-columns: 300px 1fr 280px;
+    gap: 16px;
+    width: 100%;
+    max-width: 1200px;
+    align-items: start;
+  }
+  @media (max-width: 1050px) {
+    .layout { grid-template-columns: 1fr; }
   }
 
   .panel {
-    background: #1c1c28;
-    border: 1px solid #2e2e42;
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 18px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    width: 280px;
+    max-height: 78vh;
+    overflow-y: auto;
   }
+  .panel::-webkit-scrollbar { width: 6px; }
+  .panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
   .stage {
-    flex: 1;
-    min-width: 320px;
-    background: #1c1c28;
-    border: 1px solid #2e2e42;
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 16px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 14px;
-    overflow: hidden;
+    padding: 16px;
+    gap: 12px;
+    min-height: 500px;
   }
-
   #svgWrap {
     width: 100%;
     max-width: 560px;
     aspect-ratio: 1/1;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+    box-shadow: 0 10px 40px rgba(0,0,0,.6);
+    background: #000;
   }
   #svgWrap svg { width: 100%; height: 100%; display: block; }
 
-  label {
-    font-size: .78rem;
+  /* ===== КОНТРОЛЫ ===== */
+  .section-title {
+    font-size: .7rem;
     text-transform: uppercase;
-    letter-spacing: .8px;
-    color: #9a9ab8;
+    letter-spacing: 1.2px;
+    color: var(--accent);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .section-title .lock { font-size: .8rem; }
+
+  label {
+    font-size: .76rem;
+    color: var(--muted);
     display: block;
     margin-bottom: 4px;
   }
-
-  input[type="range"] {
-    width: 100%;
-    accent-color: #7c6cff;
-    cursor: pointer;
-  }
-
   .row { display: flex; align-items: center; gap: 8px; }
-  .row input[type="color"] {
-    width: 36px; height: 36px;
-    border: none; border-radius: 8px;
-    background: none; cursor: pointer;
-  }
-  .val { font-size: .8rem; color: #7c6cff; font-weight: 600; min-width: 36px; text-align: right; }
+  .val { font-size: .78rem; color: var(--accent); font-weight: 600; min-width: 34px; text-align: right; }
 
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  input[type="color"] {
+    width: 34px; height: 34px; border: none; border-radius: 8px;
+    background: none; cursor: pointer; flex-shrink: 0;
+  }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: .85rem;
+  }
   select {
     width: 100%;
-    background: #12121a;
-    color: #e8e8f0;
-    border: 1px solid #2e2e42;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 8px 10px;
-    font-size: .9rem;
+    padding: 7px 10px;
+    font-size: .85rem;
     cursor: pointer;
   }
+  select:disabled, input:disabled {
+    opacity: .4; cursor: not-allowed;
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .preset-btn {
+    padding: 8px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: .74rem;
+    cursor: pointer;
+    transition: .15s;
+    text-align: center;
+  }
+  .preset-btn:hover { border-color: var(--accent); background: #232338; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: var(--panel-2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: .82rem;
+  }
+  .toggle {
+    width: 38px; height: 20px;
+    background: var(--border);
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: .2s;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    background: #fff;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: .2s;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { left: 21px; }
 
   .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
   button {
@@ -104,117 +237,378 @@
     padding: 10px 12px;
     border: none;
     border-radius: 10px;
-    font-size: .85rem;
+    font-size: .84rem;
     font-weight: 600;
     cursor: pointer;
     transition: .15s;
   }
-  .btn-primary { background: #7c6cff; color: #fff; }
+  .btn-primary { background: var(--accent); color: #fff; }
   .btn-primary:hover { background: #6a5aff; }
-  .btn-ghost { background: #2a2a3d; color: #e8e8f0; }
-  .btn-ghost:hover { background: #35354d; }
+  .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: #2a2a40; }
+  .btn-gold { background: linear-gradient(135deg, var(--gold), #ff9c3c); color: #1a1a1a; }
+  .btn-gold:hover { filter: brightness(1.1); }
+  .btn-danger { background: #3a1f2a; color: #ff6c9c; border: 1px solid #5a2f3f; }
+  .btn-danger:hover { background: #4a2f3a; }
 
-  .hint { font-size: .72rem; color: #6a6a85; text-align: center; }
+  .hint { font-size: .72rem; color: #5a5a78; text-align: center; max-width: 600px; }
+
+  /* ===== ПОДПИСКА ===== */
+  .premium-banner {
+    background: linear-gradient(135deg, rgba(255,200,87,.12), rgba(255,108,156,.1));
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .premium-banner h3 { font-size: .9rem; color: var(--gold); }
+  .premium-banner p { font-size: .74rem; color: var(--muted); line-height: 1.4; }
+
+  /* ===== МОДАЛКА ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.75);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    max-width: 440px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: pop .25s ease;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  @keyframes pop {
+    from { transform: scale(.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal h2 {
+    font-size: 1.3rem;
+    background: linear-gradient(135deg, var(--gold), #ff9c3c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-align: center;
+  }
+  .price-row {
+    display: flex;
+    gap: 10px;
+  }
+  .price-card {
+    flex: 1;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .price-card.selected {
+    border-color: var(--gold);
+    background: rgba(255,200,87,.08);
+  }
+  .price-card .amount { font-size: 1.4rem; font-weight: 700; color: var(--gold); }
+  .price-card .period { font-size: .72rem; color: var(--muted); }
+  .price-card .save { font-size: .68rem; color: #6cff9c; margin-top: 4px; }
+
+  .features-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: .8rem;
+  }
+  .features-list div { display: flex; gap: 8px; align-items: center; color: var(--muted); }
+  .features-list .check { color: var(--gold); }
+
+  .pay-inputs { display: flex; flex-direction: column; gap: 8px; }
+  .pay-inputs input { font-family: monospace; letter-spacing: 1px; }
+
+  /* ===== УВЕДОМЛЕНИЕ ===== */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--panel);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: .85rem;
+    font-weight: 600;
+    transition: .3s;
+    z-index: 2000;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== СЛОИ ===== */
+  .layer-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: .78rem;
+  }
+  .layer-item .layer-name { flex: 1; }
+  .layer-item button {
+    min-width: unset;
+    padding: 4px 7px;
+    font-size: .7rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .layer-item button:hover { color: var(--text); border-color: var(--accent); }
+
+  .badge-lock {
+    font-size: .62rem;
+    background: rgba(255,200,87,.15);
+    color: var(--gold);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-weight: 700;
+  }
 </style>
 </head>
 <body>
 
-<h1>🎨 SVG <span>Генератор</span> картинок</h1>
+<header>
+  <div class="logo">
+    🎨 SVG <span class="accent">Generator</span>
+    <span class="plus">PLUS</span>
+  </div>
+  <div class="sub-badge" id="subBadge">
+    <span class="dot"></span>
+    <span id="subStatus">Бесплатный план</span>
+    <button class="btn-gold" id="openSub" style="flex:none; min-width:auto; padding:6px 12px; font-size:.78rem;">⚡ Подписка</button>
+  </div>
+</header>
 
 <div class="layout">
-  <div class="panel">
+
+  <!-- ===== ЛЕВАЯ ПАНЕЛЬ: ОСНОВНЫЕ НАСТРОЙКИ ===== -->
+  <aside class="panel">
+    <div class="section-title">🎯 Пресеты</div>
+    <div class="preset-grid">
+      <button class="preset-btn" data-preset="neon">Neon</button>
+      <button class="preset-btn" data-preset="pastel">Pastel</button>
+      <button class="preset-btn" data-preset="dark">Dark</button>
+      <button class="preset-btn" data-preset="sunset">Sunset</button>
+      <button class="preset-btn" data-preset="ocean">Ocean</button>
+      <button class="preset-btn" data-preset="cyber">Cyber</button>
+    </div>
+
+    <div class="section-title">🖼 Фон</div>
     <div>
       <label>Тип фона</label>
       <select id="bgType">
         <option value="gradient">Градиент</option>
         <option value="solid">Однотонный</option>
-        <option value="noise">Шум (текстура)</option>
+        <option value="noise">Шум</option>
+        <option value="mesh">Mesh (премиум)</option>
+        <option value="waves">Волны (премиум)</option>
       </select>
     </div>
-
     <div class="row">
-      <div style="flex:1">
-        <label>Цвет 1</label>
-        <input type="color" id="color1" value="#7c6cff">
-      </div>
-      <div style="flex:1">
-        <label>Цвет 2</label>
-        <input type="color" id="color2" value="#ff6c9c">
-      </div>
+      <div style="flex:1"><label>Цвет 1</label><input type="color" id="color1" value="#7c6cff"></div>
+      <div style="flex:1"><label>Цвет 2</label><input type="color" id="color2" value="#ff6c9c"></div>
     </div>
 
-    <div>
-      <label>Количество фигур</label>
-      <div class="row">
-        <input type="range" id="count" min="3" max="60" value="18">
-        <span class="val" id="countVal">18</span>
-      </div>
-    </div>
-
-    <div>
-      <label>Размер фигур</label>
-      <div class="row">
-        <input type="range" id="size" min="10" max="120" value="60">
-        <span class="val" id="sizeVal">60</span>
-      </div>
-    </div>
-
-    <div>
-      <label>Прозрачность</label>
-      <div class="row">
-        <input type="range" id="opacity" min="10" max="100" value="70">
-        <span class="val" id="opacityVal">70</span>
-      </div>
-    </div>
-
+    <div class="section-title">🔷 Фигуры</div>
     <div>
       <label>Форма</label>
       <select id="shape">
         <option value="circle">Круги</option>
         <option value="square">Квадраты</option>
         <option value="triangle">Треугольники</option>
+        <option value="hexagon">Шестиугольники</option>
+        <option value="star">Звёзды</option>
+        <option value="diamond">Ромбы</option>
         <option value="mix">Микс</option>
+        <option value="premium-mix">Premium Mix (премиум)</option>
       </select>
     </div>
-
     <div>
-      <label>Размытие (blur)</label>
-      <div class="row">
-        <input type="range" id="blur" min="0" max="20" value="0">
-        <span class="val" id="blurVal">0</span>
-      </div>
+      <label>Количество</label>
+      <div class="row"><input type="range" id="count" min="3" max="120" value="20"><span class="val" id="countVal">20</span></div>
     </div>
+    <div>
+      <label>Размер</label>
+      <div class="row"><input type="range" id="size" min="10" max="160" value="60"><span class="val" id="sizeVal">60</span></div>
+    </div>
+    <div>
+      <label>Прозрачность</label>
+      <div class="row"><input type="range" id="opacity" min="10" max="100" value="70"><span class="val" id="opacityVal">70</span></div>
+    </div>
+  </aside>
 
-    <div class="buttons">
+  <!-- ===== ЦЕНТР: ПРЕВЬЮ ===== -->
+  <main class="stage">
+    <div id="svgWrap"></div>
+    <div class="buttons" style="width:100%; max-width:560px;">
       <button class="btn-primary" id="regen">⟳ Перегенерировать</button>
-    </div>
-    <div class="buttons">
       <button class="btn-ghost" id="dlSvg">↓ SVG</button>
       <button class="btn-ghost" id="dlPng">↓ PNG</button>
     </div>
-  </div>
+    <div class="hint">Бесплатно: базовые формы и фон. <span style="color:var(--gold)">Plus</span> открывает Mesh, волны, анимацию, слои и экспорт до 4K.</div>
+  </main>
 
-  <div class="stage">
-    <div id="svgWrap"></div>
+  <!-- ===== ПРАВАЯ ПАНЕЛЬ: ЭФФЕКТЫ И ПРЕМИУМ ===== -->
+  <aside class="panel">
+    <div class="section-title">✨ Эффекты</div>
+    <div>
+      <label>Размытие</label>
+      <div class="row"><input type="range" id="blur" min="0" max="20" value="0"><span class="val" id="blurVal">0</span></div>
+    </div>
+    <div class="toggle-row">
+      <span>Виньетка</span>
+      <div class="toggle on" id="tVignette"></div>
+    </div>
+    <div class="toggle-row">
+      <span>Свечение (glow) <span class="badge-lock">PLUS</span></span>
+      <div class="toggle" id="tGlow"></div>
+    </div>
+    <div class="toggle-row">
+      <span>Зерно <span class="badge-lock">PLUS</span></span>
+      <div class="toggle" id="tGrain"></div>
+    </div>
+    <div class="toggle-row">
+      <span>Анимация <span class="badge-lock">PLUS</span></span>
+      <div class="toggle" id="tAnim"></div>
+    </div>
+    <div class="toggle-row">
+      <span>Симметрия <span class="badge-lock">PLUS</span></span>
+      <div class="toggle" id="tSymmetry"></div>
+    </div>
+
+    <div class="section-title">🧩 Слои <span class="badge-lock">PLUS</span></div>
+    <div id="layersList" style="display:flex; flex-direction:column; gap:6px;">
+      <div class="hint" style="text-align:left;">Доступно в Plus</div>
+    </div>
+
+    <div class="section-title">📐 Формат</div>
+    <div>
+      <label>Размер холста</label>
+      <select id="canvasSize">
+        <option value="800">800×800</option>
+        <option value="1200">1200×1200</option>
+        <option value="2000">2000×2000 <span class="badge-lock">PLUS</span></option>
+        <option value="4000">4000×4000 <span class="badge-lock">PLUS</span></option>
+      </select>
+    </div>
+
+    <div class="premium-banner" id="premiumBanner">
+      <h3>⚡ SVG-Generator+</h3>
+      <p>Откройте все эффекты, слои, анимацию и экспорт в высоком разрешении.</p>
+      <button class="btn-gold" id="openSub2">Оформить подписку</button>
+    </div>
+  </aside>
+</div>
+
+<!-- ===== МОДАЛКА ПОДПИСКИ ===== -->
+<div class="modal-overlay" id="subModal">
+  <div class="modal">
+    <h2>⚡ SVG-Generator+</h2>
+    <p style="text-align:center; font-size:.82rem; color:var(--muted);">Разблокируйте все премиум-функции</p>
+
+    <div class="features-list">
+      <div><span class="check">✓</span> Mesh и волновые фоны</div>
+      <div><span class="check">✓</span> Premium Mix фигур (звёзды, ромбы, шестиугольники)</div>
+      <div><span class="check">✓</span> Свечение, зерно, симметрия</div>
+      <div><span class="check">✓</span> Анимация SVG</div>
+      <div><span class="check">✓</span> Слои (до 5)</div>
+      <div><span class="check">✓</span> Экспорт до 4000×4000</div>
+      <div><span class="check">✓</span> Без водяного знака</div>
+    </div>
+
+    <div class="price-row">
+      <div class="price-card" data-plan="month">
+        <div class="amount">299₽</div>
+        <div class="period">в месяц</div>
+      </div>
+      <div class="price-card selected" data-plan="year">
+        <div class="amount">1990₽</div>
+        <div class="period">в год</div>
+        <div class="save">−45% выгода</div>
+      </div>
+    </div>
+
+    <div class="pay-inputs">
+      <input type="text" id="cardNum" placeholder="0000 0000 0000 0000" maxlength="19">
+      <div class="row">
+        <input type="text" id="cardExp" placeholder="MM/YY" maxlength="5" style="flex:1">
+        <input type="text" id="cardCvc" placeholder="CVC" maxlength="3" style="flex:1">
+      </div>
+    </div>
+
+    <button class="btn-gold" id="payBtn">Оплатить и активировать</button>
+    <button class="btn-ghost" id="closeSub">Отмена</button>
+    <p style="font-size:.68rem; color:var(--muted); text-align:center;">Демо-режим: оплата имитируется, данные не отправляются.</p>
   </div>
 </div>
 
-<div class="hint">Каждая генерация — уникальная композиция. Настройте параметры и скачайте результат.</div>
+<div class="toast" id="toast"></div>
 
 <script>
-const svgWrap = document.getElementById('svgWrap');
-const $ = id => document.getElementById(id);
+/* ================= СОСТОЯНИЕ ================= */
+const state = {
+  premium: false,
+  plan: 'year',
+  layers: [{ id: 1, name: 'Слой 1', visible: true }],
+  activeLayer: 1
+};
 
-function rand(min, max) { return Math.random() * (max - min) + min; }
-function randInt(min, max) { return Math.floor(rand(min, max + 1)); }
+const $ = id => document.getElementById(id);
+const svgWrap = $('svgWrap');
+
+const rand = (a, b) => Math.random() * (b - a) + a;
+const randInt = (a, b) => Math.floor(rand(a, b + 1));
 
 function hexToRgb(hex) {
   const v = parseInt(hex.slice(1), 16);
   return { r: (v >> 16) & 255, g: (v >> 8) & 255, b: v & 255 };
 }
 
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ================= ПРЕМИУМ-ГЕЙТ ================= */
+function requirePremium(feature) {
+  if (state.premium) return true;
+  toast('🔒 «' + feature + '» доступно в SVG-Generator+');
+  openModal();
+  return false;
+}
+
+/* ================= ГЕНЕРАЦИЯ SVG ================= */
 function generateSVG() {
-  const W = 800, H = 800;
+  const W = +$('canvasSize').value;
+  const H = W;
   const bgType = $('bgType').value;
   const c1 = $('color1').value;
   const c2 = $('color2').value;
@@ -223,52 +617,133 @@ function generateSVG() {
   const opacity = +$('opacity').value / 100;
   const shapeMode = $('shape').value;
   const blur = +$('blur').value;
+  const vignette = $('tVignette').classList.contains('on');
+  const glow = $('tGlow').classList.contains('on');
+  const grain = $('tGrain').classList.contains('on');
+  const anim = $('tAnim').classList.contains('on');
+  const symmetry = $('tSymmetry').classList.contains('on');
 
   const rgb1 = hexToRgb(c1), rgb2 = hexToRgb(c2);
 
   let defs = '';
   let bg = '';
 
-  // === ФОН ===
+  /* --- ФОН --- */
   if (bgType === 'gradient') {
     const angle = randInt(0, 360);
     const rad = angle * Math.PI / 180;
     const x1 = 50 - Math.cos(rad) * 50, y1 = 50 - Math.sin(rad) * 50;
     const x2 = 50 + Math.cos(rad) * 50, y2 = 50 + Math.sin(rad) * 50;
     defs += `<linearGradient id="bgGrad" x1="${x1}%" y1="${y1}%" x2="${x2}%" y2="${y2}%">
-      <stop offset="0%" stop-color="${c1}"/>
-      <stop offset="100%" stop-color="${c2}"/>
+      <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
     </linearGradient>`;
     bg = `<rect width="${W}" height="${H}" fill="url(#bgGrad)"/>`;
   } else if (bgType === 'solid') {
     bg = `<rect width="${W}" height="${H}" fill="${c1}"/>`;
-  } else {
-    // noise
+  } else if (bgType === 'noise') {
     defs += `<filter id="noiseFilter">
       <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/>
       <feColorMatrix type="saturate" values="0"/>
     </filter>`;
     bg = `<rect width="${W}" height="${H}" fill="${c1}"/>
           <rect width="${W}" height="${H}" fill="${c2}" opacity="0.35" filter="url(#noiseFilter)"/>`;
+  } else if (bgType === 'mesh') {
+    defs += `<radialGradient id="m1" cx="20%" cy="20%" r="60%">
+        <stop offset="0%" stop-color="${c1}" stop-opacity="0.9"/><stop offset="100%" stop-color="${c1}" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="m2" cx="80%" cy="30%" r="60%">
+        <stop offset="0%" stop-color="${c2}" stop-opacity="0.9"/><stop offset="100%" stop-color="${c2}" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="m3" cx="50%" cy="85%" r="65%">
+        <stop offset="0%" stop-color="#ffd166" stop-opacity="0.6"/><stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
+      </radialGradient>`;
+    bg = `<rect width="${W}" height="${H}" fill="#0a0a12"/>
+          <rect width="${W}" height="${H}" fill="url(#m1)"/>
+          <rect width="${W}" height="${H}" fill="url(#m2)"/>
+          <rect width="${W}" height="${H}" fill="url(#m3)"/>`;
+  } else if (bgType === 'waves') {
+    defs += `<linearGradient id="wgrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
+    </linearGradient>`;
+    let waves = '';
+    for (let i = 0; i < 6; i++) {
+      const y = (i + 1) * H / 7;
+      const amp = rand(20, 60);
+      waves += `<path d="M0,${y} Q${W*0.25},${y - amp} ${W*0.5},${y} T${W},${y} L${W},${H} L0,${H} Z"
+        fill="${i % 2 ? c2 : c1}" opacity="${(0.15 + i * 0.05).toFixed(2)}"/>`;
+    }
+    bg = `<rect width="${W}" height="${H}" fill="url(#wgrad)"/>${waves}`;
   }
 
-  // === ФИЛЬТР РАЗМЫТИЯ ===
+  /* --- ФИЛЬТРЫ --- */
   let filterAttr = '';
   if (blur > 0) {
     defs += `<filter id="blurFilter" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="${blur}"/>
-    </filter>`;
+      <feGaussianBlur stdDeviation="${blur}"/></filter>`;
     filterAttr = ' filter="url(#blurFilter)"';
   }
+  if (glow) {
+    defs += `<filter id="glowFilter" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>`;
+  }
+  if (grain) {
+    defs += `<filter id="grainFilter">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.15"/></feComponentTransfer>
+    </filter>`;
+  }
 
-  // === ФИГУРЫ ===
-  let shapes = '';
+  /* --- ФИГУРЫ --- */
+  const shapeTypes = shapeMode === 'mix'
+    ? ['circle', 'square', 'triangle']
+    : shapeMode === 'premium-mix'
+      ? ['circle', 'square', 'triangle', 'hexagon', 'star', 'diamond']
+      : [shapeMode];
+
   const shapesArr = [];
-  for (let i = 0; i < count; i++) {
-    const type = shapeMode === 'mix'
-      ? ['circle', 'square', 'triangle'][randInt(0, 2)]
-      : shapeMode;
 
+  function makeShape(type, cx, cy, s, rot, col, op) {
+    if (type === 'circle') {
+      return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(s/2).toFixed(1)}" fill="${col}" opacity="${op.toFixed(2)}"/>`;
+    }
+    if (type === 'square') {
+      return `<rect x="${(-s/2).toFixed(1)}" y="${(-s/2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" fill="${col}" opacity="${op.toFixed(2)}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
+    }
+    if (type === 'triangle') {
+      const h = s * 0.866;
+      return `<polygon points="0,${(-h/2).toFixed(1)} ${(s/2).toFixed(1)},${(h/2).toFixed(1)} ${(-s/2).toFixed(1)},${(h/2).toFixed(1)}" fill="${col}" opacity="${op.toFixed(2)}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
+    }
+    if (type === 'hexagon') {
+      const r = s / 2;
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = Math.PI / 3 * i;
+        pts.push(`${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`);
+      }
+      return `<polygon points="${pts.join(' ')}" fill="${col}" opacity="${op.toFixed(2)}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
+    }
+    if (type === 'star') {
+      const R = s / 2, r = R * 0.42;
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + Math.PI / 5 * i;
+        const rad = i % 2 ? r : R;
+        pts.push(`${(Math.cos(a) * rad).toFixed(1)},${(Math.sin(a) * rad).toFixed(1)}`);
+      }
+      return `<polygon points="${pts.join(' ')}" fill="${col}" opacity="${op.toFixed(2)}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
+    }
+    if (type === 'diamond') {
+      const r = s / 2;
+      return `<polygon points="0,${-r.toFixed(1)} ${r.toFixed(1)},0 0,${r.toFixed(1)} ${-r.toFixed(1)},0" fill="${col}" opacity="${op.toFixed(2)}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
+    }
+    return '';
+  }
+
+  for (let i = 0; i < count; i++) {
+    const type = shapeTypes[randInt(0, shapeTypes.length - 1)];
     const cx = rand(0, W);
     const cy = rand(0, H);
     const s = rand(size * 0.4, size * 1.4);
@@ -277,56 +752,243 @@ function generateSVG() {
     const col = `rgb(${Math.round(rgb1.r + (rgb2.r - rgb1.r) * t)},${Math.round(rgb1.g + (rgb2.g - rgb1.g) * t)},${Math.round(rgb1.b + (rgb2.b - rgb1.b) * t)})`;
     const op = rand(opacity * 0.5, opacity);
 
-    let el = '';
-    if (type === 'circle') {
-      el = `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(s/2).toFixed(1)}" fill="${col}" opacity="${op.toFixed(2)}"/>`;
-    } else if (type === 'square') {
-      el = `<rect x="${(-s/2).toFixed(1)}" y="${(-s/2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" fill="${col}" opacity="${op.toFixed(2)}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
-    } else {
-      const h = s * 0.866;
-      el = `<polygon points="0,${(-h/2).toFixed(1)} ${(s/2).toFixed(1)},${(h/2).toFixed(1)} ${(-s/2).toFixed(1)},${(h/2).toFixed(1)}" fill="${col}" opacity="${op.toFixed(2)}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(0)})"/>`;
-    }
-    shapesArr.push(el);
-  }
-  shapes = shapesArr.join('\n');
+    shapesArr.push(makeShape(type, cx, cy, s, rot, col, op));
 
-  // Лёгкая виньетка для глубины
-  defs += `<radialGradient id="vig" cx="50%" cy="50%" r="75%">
-    <stop offset="60%" stop-color="#000" stop-opacity="0"/>
-    <stop offset="100%" stop-color="#000" stop-opacity="0.35"/>
-  </radialGradient>`;
+    if (symmetry) {
+      // отражения по горизонтали и вертикали
+      shapesArr.push(makeShape(type, W - cx, cy, s, -rot, col, op));
+      shapesArr.push(makeShape(type, cx, H - cy, s, -rot, col, op));
+      shapesArr.push(makeShape(type, W - cx, H - cy, s, rot, col, op));
+    }
+  }
+
+  const shapes = shapesArr.join('\n');
+  const glowAttr = glow ? ' filter="url(#glowFilter)"' : '';
+  const animAttr = anim ? ' class="anim"' : '';
+
+  /* --- АНИМАЦИЯ --- */
+  let animStyle = '';
+  if (anim) {
+    animStyle = `<style>
+      .anim { animation: float 6s ease-in-out infinite alternate; transform-origin: center; }
+      @keyframes float { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(-12px) rotate(6deg); } }
+    </style>`;
+  }
+
+  /* --- ВИНЬЕТКА --- */
+  let vignetteEl = '';
+  if (vignette) {
+    defs += `<radialGradient id="vig" cx="50%" cy="50%" r="75%">
+      <stop offset="60%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.4"/>
+    </radialGradient>`;
+    vignetteEl = `<rect width="${W}" height="${H}" fill="url(#vig)"/>`;
+  }
+
+  /* --- ЗЕРНО --- */
+  let grainEl = '';
+  if (grain) {
+    grainEl = `<rect width="${W}" height="${H}" filter="url(#grainFilter)" opacity="0.6"/>`;
+  }
+
+  /* --- ВОДЯНОЙ ЗНАК (бесплатный план) --- */
+  let watermark = '';
+  if (!state.premium) {
+    watermark = `<text x="${W - 20}" y="${H - 20}" text-anchor="end" font-family="sans-serif" font-size="${W * 0.025}" fill="#ffffff" opacity="0.35">SVG Generator</text>`;
+  }
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
-  <defs>
-    ${defs}
-  </defs>
+  <defs>${defs}</defs>
+  ${animStyle}
   ${bg}
-  <g${filterAttr}>
+  <g${filterAttr}${glowAttr}${animAttr}>
     ${shapes}
   </g>
-  <rect width="${W}" height="${H}" fill="url(#vig)"/>
+  ${grainEl}
+  ${vignetteEl}
+  ${watermark}
 </svg>`;
 
   svgWrap.innerHTML = svg;
   return svg;
 }
 
-// === UI ===
-$('count').addEventListener('input', e => $('countVal').textContent = e.target.value);
-$('size').addEventListener('input', e => $('sizeVal').textContent = e.target.value);
-$('opacity').addEventListener('input', e => $('opacityVal').textContent = e.target.value);
-$('blur').addEventListener('input', e => $('blurVal').textContent = e.target.value);
+/* ================= ПРЕСЕТЫ ================= */
+const presets = {
+  neon:   { color1: '#0a0a12', color2: '#7c6cff', bgType: 'gradient', shape: 'premium-mix', glow: true, grain: false, count: 40, size: 55, opacity: 85, blur: 2 },
+  pastel: { color1: '#ffd6e0', color2: '#c1e1ff', bgType: 'gradient', shape: 'circle', count: 30, size: 90, opacity: 60, blur: 4 },
+  dark:   { color1: '#12121a', color2: '#2e2e42', bgType: 'noise', shape: 'mix', count: 25, size: 70, opacity: 70, blur: 0 },
+  sunset: { color1: '#ff6c3c', color2: '#ffd166', bgType: 'waves', shape: 'triangle', count: 20, size: 80, opacity: 75, blur: 0 },
+  ocean:  { color1: '#0a4a6a', color2: '#6cc9ff', bgType: 'mesh', shape: 'circle', count: 35, size: 60, opacity: 80, blur: 3 },
+  cyber:  { color1: '#00ffcc', color2: '#ff00cc', bgType: 'gradient', shape: 'premium-mix', glow: true, grain: true, count: 50, size: 45, opacity: 90, blur: 0 }
+};
 
-$('regen').addEventListener('click', generateSVG);
-
-// авто-обновление при изменении настроек
-['bgType','color1','color2','count','size','opacity','shape','blur'].forEach(id => {
-  $(id).addEventListener('input', generateSVG);
-  $(id).addEventListener('change', generateSVG);
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = presets[btn.dataset.preset];
+    if (!p) return;
+    const needsPremium = p.bgType === 'mesh' || p.bgType === 'waves' || p.shape === 'premium-mix' || p.glow || p.grain;
+    if (needsPremium && !state.premium) {
+      toast('🔒 Этот пресет содержит премиум-функции');
+      openModal();
+      return;
+    }
+    $('color1').value = p.color1;
+    $('color2').value = p.color2;
+    $('bgType').value = p.bgType;
+    $('shape').value = p.shape;
+    $('count').value = p.count; $('countVal').textContent = p.count;
+    $('size').value = p.size; $('sizeVal').textContent = p.size;
+    $('opacity').value = p.opacity; $('opacityVal').textContent = p.opacity;
+    $('blur').value = p.blur; $('blurVal').textContent = p.blur;
+    if (p.glow) $('tGlow').classList.add('on');
+    if (p.grain) $('tGrain').classList.add('on');
+    generateSVG();
+    toast('✨ Пресет применён');
+  });
 });
 
-// === СКАЧИВАНИЕ SVG ===
+/* ================= ПОДПИСКА ================= */
+const subModal = $('subModal');
+
+function openModal() { subModal.classList.add('open'); }
+function closeModal() { subModal.classList.remove('open'); }
+
+$('openSub').addEventListener('click', openModal);
+$('openSub2').addEventListener('click', openModal);
+$('closeSub').addEventListener('click', closeModal);
+subModal.addEventListener('click', e => { if (e.target === subModal) closeModal(); });
+
+document.querySelectorAll('.price-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.price-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.plan = card.dataset.plan;
+  });
+});
+
+// форматирование номера карты
+$('cardNum').addEventListener('input', e => {
+  let v = e.target.value.replace(/\D/g, '').slice(0, 16);
+  e.target.value = v.replace(/(\d{4})(?=\d)/g, '$1 ');
+});
+$('cardExp').addEventListener('input', e => {
+  let v = e.target.value.replace(/\D/g, '').slice(0, 4);
+  if (v.length >= 3) v = v.slice(0, 2) + '/' + v.slice(2);
+  e.target.value = v;
+});
+$('cardCvc').addEventListener('input', e => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3);
+});
+
+$('payBtn').addEventListener('click', () => {
+  const num = $('cardNum').value.replace(/\s/g, '');
+  const exp = $('cardExp').value;
+  const cvc = $('cardCvc').value;
+
+  if (num.length !== 16) { toast('⚠️ Введите 16 цифр карты'); return; }
+  if (exp.length !== 5) { toast('⚠️ Введите срок MM/YY'); return; }
+  if (cvc.length !== 3) { toast('⚠️ Введите CVC'); return; }
+
+  $('payBtn').textContent = 'Обработка...';
+  $('payBtn').disabled = true;
+
+  setTimeout(() => {
+    state.premium = true;
+    closeModal();
+    updateSubscriptionUI();
+    generateSVG();
+    toast('🎉 Подписка активирована! Все функции открыты');
+    $('payBtn').textContent = 'Оплатить и активировать';
+    $('payBtn').disabled = false;
+  }, 1400);
+});
+
+function updateSubscriptionUI() {
+  const badge = $('subBadge');
+  const status = $('subStatus');
+  if (state.premium) {
+    badge.classList.add('active');
+    const label = state.plan === 'month' ? 'Plus · Месяц' : 'Plus · Год';
+    status.textContent = label;
+    $('openSub').textContent = '✓ Активна';
+    $('premiumBanner').style.display = 'none';
+    // разблокировать премиум-опции
+    document.querySelectorAll('.badge-lock').forEach(b => b.style.display = 'none');
+  } else {
+    badge.classList.remove('active');
+    status.textContent = 'Бесплатный план';
+    $('openSub').textContent = '⚡ Подписка';
+  }
+}
+
+/* ================= ТОГГЛЫ ================= */
+const premiumToggles = {
+  tGlow: 'Свечение',
+  tGrain: 'Зерно',
+  tAnim: 'Анимация',
+  tSymmetry: 'Симметрия'
+};
+
+Object.keys(premiumToggles).forEach(id => {
+  const el = $(id);
+  el.addEventListener('click', () => {
+    if (!state.premium && !el.classList.contains('on')) {
+      requirePremium(premiumToggles[id]);
+      return;
+    }
+    el.classList.toggle('on');
+    generateSVG();
+  });
+});
+
+$('tVignette').addEventListener('click', () => {
+  $('tVignette').classList.toggle('on');
+  generateSVG();
+});
+
+/* ================= СЛОИ (ПРЕМИУМ) ================= */
+function renderLayers() {
+  const list = $('layersList');
+  if (!state.premium) {
+    list.innerHTML = '<div class="hint" style="text-align:left;">Доступно в Plus</div>';
+    return;
+  }
+  list.innerHTML = '';
+  state.layers.forEach(layer => {
+    const item = document.createElement('div');
+    item.className = 'layer-item';
+    item.innerHTML = `
+      <span class="layer-name">${layer.name}</span>
+      <button data-act="vis" data-id="${layer.id}">${layer.visible ? '👁' : '🚫'}</button>
+      <button data-act="add" data-id="${layer.id}">+</button>
+    `;
+    list.appendChild(item);
+  });
+  list.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = +btn.dataset.id;
+      if (btn.dataset.act === 'vis') {
+        const l = state.layers.find(x => x.id === id);
+        if (l) l.visible = !l.visible;
+      } else if (btn.dataset.act === 'add') {
+        if (state.layers.length >= 5) { toast('Максимум 5 слоёв'); return; }
+        const nid = Math.max(...state.layers.map(l => l.id)) + 1;
+        state.layers.push({ id: nid, name: 'Слой ' + nid, visible: true });
+      }
+      renderLayers();
+      generateSVG();
+    });
+  });
+}
+
+/* ================= СКАЧИВАНИЕ ================= */
 $('dlSvg').addEventListener('click', () => {
+  const size = +$('canvasSize').value;
+  if (size > 2000 && !state.premium) {
+    requirePremium('Экспорт ' + size + '×' + size);
+    return;
+  }
   const svg = svgWrap.innerHTML;
   const blob = new Blob([svg], { type: 'image/svg+xml' });
   const url = URL.createObjectURL(blob);
@@ -337,18 +999,21 @@ $('dlSvg').addEventListener('click', () => {
   URL.revokeObjectURL(url);
 });
 
-// === СКАЧИВАНИЕ PNG ===
 $('dlPng').addEventListener('click', () => {
+  const size = +$('canvasSize').value;
+  if (size > 2000 && !state.premium) {
+    requirePremium('Экспорт ' + size + '×' + size);
+    return;
+  }
   const svg = svgWrap.innerHTML;
   const canvas = document.createElement('canvas');
-  const W = 800, H = 800;
-  canvas.width = W; canvas.height = H;
+  canvas.width = size; canvas.height = size;
   const ctx = canvas.getContext('2d');
   const img = new Image();
   const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   img.onload = () => {
-    ctx.drawImage(img, 0, 0, W, H);
+    ctx.drawImage(img, 0, 0, size, size);
     URL.revokeObjectURL(url);
     canvas.toBlob(b => {
       const a = document.createElement('a');
@@ -361,7 +1026,40 @@ $('dlPng').addEventListener('click', () => {
   img.src = url;
 });
 
-// первая генерация
+/* ================= ОБРАБОТЧИКИ UI ================= */
+$('count').addEventListener('input', e => $('countVal').textContent = e.target.value);
+$('size').addEventListener('input', e => $('sizeVal').textContent = e.target.value);
+$('opacity').addEventListener('input', e => $('opacityVal').textContent = e.target.value);
+$('blur').addEventListener('input', e => $('blurVal').textContent = e.target.value);
+
+$('regen').addEventListener('click', generateSVG);
+
+['bgType','color1','color2','count','size','opacity','shape','blur','canvasSize'].forEach(id => {
+  $(id).addEventListener('input', e => {
+    // проверка премиум-опций
+    if (id === 'bgType' && (e.target.value === 'mesh' || e.target.value === 'waves') && !state.premium) {
+      e.target.value = 'gradient';
+      requirePremium(e.target.value === 'mesh' ? 'Mesh-фон' : 'Волновой фон');
+      return;
+    }
+    if (id === 'shape' && e.target.value === 'premium-mix' && !state.premium) {
+      e.target.value = 'mix';
+      requirePremium('Premium Mix фигур');
+      return;
+    }
+    if (id === 'canvasSize' && +e.target.value > 2000 && !state.premium) {
+      e.target.value = '1200';
+      requirePremium('Большой размер холста');
+      return;
+    }
+    generateSVG();
+  });
+  $(id).addEventListener('change', () => generateSVG());
+});
+
+/* ================= СТАРТ ================= */
+updateSubscriptionUI();
+renderLayers();
 generateSVG();
 </script>
 </body>
